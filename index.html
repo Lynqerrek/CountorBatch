@@ -1,0 +1,3974 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ContourBatch — Batch Image Outline Studio</title>
+    <meta
+      name="description"
+      content="Batch image outline studio. Mass import transparent images, customize outline thickness, color, glow, outer rim, and drop shadow, and export every file in one ZIP archive without changing filenames."
+    />
+    <meta property="og:title" content="ContourBatch — Batch Image Outline Studio" />
+    <meta
+      property="og:description"
+      content="Batch image outline studio. Mass import transparent images, customize outline thickness, color, glow, outer rim, and drop shadow, and export every file in one ZIP archive without changing filenames."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-app: #f8fafc;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f1f5f9;
+        --bg-hover: #e2e8f0;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --accent: #0f172a;
+        --accent-text: #ffffff;
+        --accent-hover: #1e293b;
+        --focus-ring: #2563eb;
+        --danger: #dc2626;
+        --danger-bg: #fef2f2;
+        --danger-border: #fecaca;
+        --warn-bg: #fffbeb;
+        --warn-border: #fde68a;
+        --warn-text: #78350f;
+        --info-bg: #eff6ff;
+        --info-border: #bfdbfe;
+        --info-text: #1e3a8a;
+        --slider-track: #e2e8f0;
+        --slider-thumb: #0f172a;
+        --slider-thumb-border: #ffffff;
+      }
+
+      html.dark {
+        --bg-app: #020617;
+        --bg-surface: #0f172a;
+        --bg-subtle: #1e293b;
+        --bg-hover: #334155;
+        --border: #1e293b;
+        --border-strong: #334155;
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent: #f1f5f9;
+        --accent-text: #020617;
+        --accent-hover: #ffffff;
+        --focus-ring: #3b82f6;
+        --danger: #f87171;
+        --danger-bg: rgba(127, 29, 29, 0.3);
+        --danger-border: #7f1d1d;
+        --warn-bg: rgba(120, 53, 15, 0.35);
+        --warn-border: #78350f;
+        --warn-text: #fde68a;
+        --info-bg: rgba(30, 58, 138, 0.45);
+        --info-border: #1e3a8a;
+        --info-text: #bfdbfe;
+        --slider-track: #334155;
+        --slider-thumb: #f8fafc;
+        --slider-thumb-border: #0f172a;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg-app);
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+      }
+
+      .font-mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      /* Top Navigation Bar (Strict 3-Zone Contract) */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        height: 56px;
+        padding: 0 24px;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .brand {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .topnav {
+        display: none;
+        align-items: center;
+        gap: 24px;
+      }
+
+      @media (min-width: 768px) {
+        .topnav {
+          display: flex;
+        }
+      }
+
+      .nav-link {
+        background: none;
+        border: none;
+        padding: 4px 0;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 150ms ease;
+      }
+
+      .nav-link:hover:not(:disabled) {
+        color: var(--text-primary);
+      }
+
+      .nav-link.active {
+        color: var(--text-primary);
+        text-decoration: underline;
+        text-underline-offset: 6px;
+      }
+
+      .nav-link:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      .primary-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--accent-text);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 150ms ease, opacity 150ms ease;
+      }
+
+      .primary-btn:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      .primary-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      .secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 7px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+      }
+
+      .secondary-btn:hover:not(:disabled) {
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+      }
+
+      .secondary-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .ghost-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      .ghost-btn:hover:not(:disabled) {
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+      }
+
+      .danger-btn:hover:not(:disabled) {
+        background: var(--danger-bg);
+        border-color: var(--danger-border);
+        color: var(--danger);
+      }
+
+      /* Main Layout */
+      .workspace {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 316px;
+        flex-shrink: 0;
+        height: 100%;
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      @media (min-width: 1024px) {
+        .sidebar {
+          display: flex;
+        }
+      }
+
+      .sidebar.mobile-open {
+        display: flex;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 60;
+        max-width: 88vw;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      }
+
+      .mobile-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.65);
+        z-index: 55;
+        display: none;
+      }
+
+      .mobile-backdrop.open {
+        display: block;
+      }
+
+      @media (min-width: 1024px) {
+        .mobile-backdrop.open {
+          display: none;
+        }
+      }
+
+      .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .sidebar-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .sidebar-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 20px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .section-divider {
+        height: 1px;
+        background: var(--border);
+        flex-shrink: 0;
+      }
+
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .control-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .control-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .sub-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .helper-text {
+        font-size: 11px;
+        line-height: 1.45;
+        color: var(--text-muted);
+        margin: 0;
+      }
+
+      .num-box {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+      }
+
+      .num-box input {
+        width: 42px;
+        border: none;
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 12px;
+        font-weight: 500;
+        text-align: right;
+        outline: none;
+      }
+
+      .num-box span {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      /* Range Sliders */
+      input[type="range"].studio-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 6px;
+        border-radius: 9999px;
+        background: var(--slider-track);
+        outline: none;
+        cursor: pointer;
+      }
+
+      input[type="range"].studio-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 9999px;
+        background: var(--slider-thumb);
+        border: 2px solid var(--slider-thumb-border);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+        transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.12);
+      }
+
+      input[type="range"].studio-slider::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 9999px;
+        background: var(--slider-thumb);
+        border: 2px solid var(--slider-thumb-border);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+      }
+
+      /* Preset Grid */
+      .preset-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+      }
+
+      .preset-btn {
+        padding: 6px 0;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 140ms ease;
+      }
+
+      .preset-btn:hover {
+        border-color: var(--text-muted);
+        color: var(--text-primary);
+      }
+
+      .preset-btn.active {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+      }
+
+      /* Swatches */
+      .swatch-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .swatch-btn {
+        height: 34px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: border-color 140ms ease, box-shadow 140ms ease;
+      }
+
+      .swatch-btn.active {
+        border-color: var(--focus-ring);
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.28);
+      }
+
+      .swatch-chip {
+        width: 24px;
+        height: 18px;
+        border-radius: 3px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+      }
+
+      .hex-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .color-picker-wrap {
+        position: relative;
+        width: 40px;
+        height: 34px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        overflow: hidden;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .color-picker-wrap input[type="color"] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .hex-input {
+        flex: 1;
+        height: 34px;
+        padding: 0 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        font-size: 12px;
+        text-transform: uppercase;
+        outline: none;
+      }
+
+      .hex-input:focus {
+        border-color: var(--text-muted);
+        background: var(--bg-surface);
+      }
+
+      /* Segmented Control */
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 4px;
+        background: var(--bg-subtle);
+        border-radius: 8px;
+      }
+
+      .seg-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 6px 8px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 140ms ease;
+      }
+
+      .seg-btn.active {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+      }
+
+      /* Toggle Switch */
+      .switch-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .switch {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        border-radius: 9999px;
+        border: none;
+        background: var(--border-strong);
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 150ms ease;
+      }
+
+      .switch.on {
+        background: #2563eb;
+      }
+
+      .switch-knob {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 9999px;
+        background: #ffffff;
+        transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .switch.on .switch-knob {
+        transform: translateX(16px);
+      }
+
+      .optional-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 6px;
+      }
+
+      .backdrop-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+
+      .backdrop-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .backdrop-btn.active {
+        border-color: var(--accent);
+        color: var(--text-primary);
+        background: var(--bg-surface);
+      }
+
+      .backdrop-swatch {
+        width: 16px;
+        height: 16px;
+        border-radius: 3px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        flex-shrink: 0;
+      }
+
+      /* Transparency Checkerboards */
+      .bg-checker-dark {
+        background-color: #181b20;
+        background-image:
+          linear-gradient(45deg, #22262e 25%, transparent 25%),
+          linear-gradient(-45deg, #22262e 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #22262e 75%),
+          linear-gradient(-45deg, transparent 75%, #22262e 75%);
+        background-size: 20px 20px;
+        background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      }
+
+      .bg-checker-light {
+        background-color: #f1f5f9;
+        background-image:
+          linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+          linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+          linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+        background-size: 20px 20px;
+        background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      }
+
+      .bg-backdrop-slate {
+        background-color: #1e293b;
+      }
+
+      .bg-backdrop-black {
+        background-color: #09090b;
+      }
+
+      /* Main Viewport */
+      .main-area {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 24px;
+        font-size: 12px;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .banner-info {
+        background: var(--info-bg);
+        border-bottom-color: var(--info-border);
+        color: var(--info-text);
+      }
+
+      .banner-warn {
+        background: var(--warn-bg);
+        border-bottom-color: var(--warn-border);
+        color: var(--warn-text);
+      }
+
+      .banner-neutral {
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+      }
+
+      .progress-track {
+        width: 140px;
+        height: 6px;
+        border-radius: 9999px;
+        background: rgba(59, 130, 246, 0.25);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: #3b82f6;
+        transition: width 140ms ease;
+      }
+
+      /* Empty Dropzone */
+      .empty-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        overflow-y: auto;
+      }
+
+      .empty-inner {
+        width: 100%;
+        max-width: 640px;
+      }
+
+      .dropzone {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 52px 32px;
+        background: var(--bg-surface);
+        border: 2px dashed var(--border-strong);
+        border-radius: 14px;
+        cursor: pointer;
+        transition: border-color 150ms ease;
+      }
+
+      .dropzone:hover {
+        border-color: var(--text-muted);
+      }
+
+      .drop-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-strong);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 18px;
+        color: var(--text-secondary);
+      }
+
+      .drop-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      .drop-sub {
+        margin: 10px 0 0;
+        max-width: 440px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--text-muted);
+      }
+
+      .drop-actions {
+        margin-top: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .drop-footnote {
+        margin: 22px 0 0;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      /* Workspace Toolbar */
+      .workspace-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 24px;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .meta-strip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .meta-strip strong {
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .search-wrap {
+        position: relative;
+      }
+
+      .search-wrap svg {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+
+      .search-input {
+        height: 32px;
+        width: 176px;
+        padding: 0 10px 0 30px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        font-size: 12px;
+        outline: none;
+      }
+
+      .search-input:focus {
+        border-color: var(--text-muted);
+        background: var(--bg-surface);
+      }
+
+      .grid-zoom-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .grid-zoom-wrap input[type='range'] {
+        width: 78px;
+      }
+
+      /* Grid Viewport */
+      .grid-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+      }
+
+      .image-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        transition: border-color 150ms ease;
+      }
+
+      .card:hover {
+        border-color: var(--border-strong);
+      }
+
+      .card.selected {
+        border-color: var(--focus-ring);
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
+      }
+
+      .card-stage {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      /* Fixed-subject scaling: inner image stays large without clipping */
+      .card-stage canvas {
+        display: block;
+        flex-shrink: 0;
+        pointer-events: none;
+        outline: 1px solid rgba(148, 163, 184, 0.22);
+        transition: transform 150ms ease;
+      }
+
+      .card-stage:hover canvas:not(.pixelated) {
+        transform: scale(1.02);
+      }
+
+      .pixelated {
+        image-rendering: -moz-crisp-edges;
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+        image-rendering: pixelated;
+      }
+
+      .res-inputs {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .res-field {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        padding: 5px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+      }
+
+      .res-field span {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .res-field input {
+        width: 100%;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 12px;
+        font-weight: 500;
+        text-align: right;
+        outline: none;
+      }
+
+      .lock-btn {
+        height: 30px;
+        padding: 0 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 140ms ease;
+      }
+
+      .lock-btn.active {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+      }
+
+      .card-actions {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        gap: 4px;
+        opacity: 0;
+        transition: opacity 140ms ease;
+      }
+
+      .card:hover .card-actions,
+      .card:focus-within .card-actions {
+        opacity: 1;
+      }
+
+      .icon-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      }
+
+      .icon-btn:hover {
+        color: var(--text-primary);
+      }
+
+      .icon-btn.delete:hover {
+        color: var(--danger);
+      }
+
+      .card-footer {
+        padding: 10px 14px;
+        border-top: 1px solid var(--border);
+      }
+
+      .card-name {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card-dims {
+        margin: 3px 0 0;
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      /* Inspector View */
+      .inspector-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 400px;
+        margin: 24px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .inspector-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-surface);
+      }
+
+      .inspector-stage {
+        flex: 1;
+        overflow: auto;
+        display: flex;
+        padding: 32px;
+        position: relative;
+      }
+
+      .inspector-stage.pannable {
+        cursor: grab;
+      }
+
+      .inspector-stage.panning {
+        cursor: grabbing;
+        user-select: none;
+      }
+
+      .inspector-stage canvas {
+        margin: auto;
+        display: block;
+        flex-shrink: 0;
+        outline: 1px solid rgba(148, 163, 184, 0.25);
+      }
+
+      .zoom-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+      }
+
+      .zoom-btn {
+        height: 24px;
+        min-width: 24px;
+        padding: 0 7px;
+        border: none;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 140ms ease;
+      }
+
+      .zoom-btn:hover {
+        color: var(--text-primary);
+      }
+
+      .zoom-btn.active {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      }
+
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border: 1px solid var(--border-strong);
+        border-radius: 6px;
+        padding: 2px 4px;
+      }
+
+      .stepper button {
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        padding: 3px;
+        cursor: pointer;
+        display: inline-flex;
+      }
+
+      .stepper button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      /* Global Drag Overlay */
+      .drag-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 50;
+        background: rgba(2, 6, 23, 0.72);
+        backdrop-filter: blur(2px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+        pointer-events: none;
+      }
+
+      .drag-overlay.visible {
+        display: flex;
+      }
+
+      .drag-modal {
+        background: var(--bg-surface);
+        border: 2px dashed var(--focus-ring);
+        border-radius: 14px;
+        padding: 34px 42px;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+
+      .mobile-only {
+        display: inline-flex;
+      }
+
+      @media (min-width: 1024px) {
+        .mobile-only {
+          display: none;
+        }
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .spin {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Hidden file inputs -->
+      <input id="fileInput" type="file" multiple accept="image/*" class="hidden" />
+      <input id="folderInput" type="file" multiple webkitdirectory="" class="hidden" />
+
+      <!-- Top Navigation Bar (Strict 3-Zone Contract) -->
+      <header class="topbar">
+        <span class="brand">ContourBatch</span>
+
+        <nav class="topnav">
+          <button id="navGrid" type="button" class="nav-link active">Batch Grid</button>
+          <button id="navInspector" type="button" class="nav-link" disabled>Inspector</button>
+          <button id="navAddImages" type="button" class="nav-link">Add Images</button>
+          <button id="navAddFolder" type="button" class="nav-link">Add Folder</button>
+        </nav>
+
+        <button id="downloadZipBtn" type="button" class="primary-btn" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span id="downloadZipLabel" class="tabular-nums">Download ZIP</span>
+        </button>
+      </header>
+
+      <div class="workspace">
+        <div id="mobileBackdrop" class="mobile-backdrop"></div>
+
+        <!-- User-Friendly Sidebar -->
+        <aside id="sidebar" class="sidebar" aria-label="Outline settings">
+          <div class="sidebar-header">
+            <h2 class="sidebar-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+                <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+                <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" />
+                <line x1="17" y1="16" x2="23" y2="16" />
+              </svg>
+              Outline Settings
+            </h2>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button id="resetBtn" type="button" class="ghost-btn hidden" title="Reset to default white outline">
+                Reset
+              </button>
+              <button id="closeMobileSidebarBtn" type="button" class="ghost-btn mobile-only" aria-label="Close settings">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <div class="sidebar-scroll">
+            <!-- Thickness -->
+            <section class="control-group">
+              <div class="control-row">
+                <label for="thicknessSlider" class="control-label">Outline Thickness</label>
+                <div class="num-box">
+                  <input id="thicknessInput" type="number" min="0" max="80" value="12" class="font-mono" aria-label="Outline thickness in pixels" />
+                  <span class="font-mono">px</span>
+                </div>
+              </div>
+              <input id="thicknessSlider" type="range" min="0" max="80" step="1" value="12" class="studio-slider" />
+              <div id="thicknessPresets" class="preset-grid"></div>
+
+              <label class="switch-row" style="margin-top:4px;">
+                <div>
+                  <span class="sub-label" style="display:block;color:var(--text-primary);">Scale with Resolution</span>
+                  <span class="helper-text">Adjusts outline, rim, glow &amp; shadow proportionally to image size.</span>
+                </div>
+                <button id="scaleWithResToggle" type="button" role="switch" aria-checked="true" class="switch on">
+                  <span class="switch-knob"></span>
+                </button>
+              </label>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <!-- Outline Color -->
+            <section class="control-group">
+              <div class="control-row">
+                <span class="control-label">Outline Color</span>
+                <span id="colorReadout" class="font-mono" style="font-size:12px;color:var(--text-muted);">#FFFFFF</span>
+              </div>
+              <div id="swatchGrid" class="swatch-grid"></div>
+              <div class="hex-row">
+                <label class="color-picker-wrap" title="Pick custom outline color">
+                  <input id="colorPicker" type="color" value="#FFFFFF" aria-label="Custom outline color" />
+                  <span id="colorPreviewBlock" style="display:block;width:100%;height:100%;background:#FFFFFF;"></span>
+                </label>
+                <input id="hexInput" type="text" maxlength="7" value="#FFFFFF" class="hex-input font-mono" aria-label="Outline hex color" />
+              </div>
+
+              <div class="control-row" style="margin-top:4px;">
+                <label for="opacitySlider" class="sub-label">Outline Opacity</label>
+                <span id="opacityReadout" class="font-mono" style="font-size:12px;color:var(--text-muted);">100%</span>
+              </div>
+              <input id="opacitySlider" type="range" min="10" max="100" step="1" value="100" class="studio-slider" />
+            </section>
+
+            <div class="section-divider"></div>
+
+            <!-- Optional: Outer Glow -->
+            <section class="control-group">
+              <label class="switch-row">
+                <div>
+                  <span class="control-label" style="display:block;">Outer Glow</span>
+                  <span class="helper-text">Soft radial aura around the outline</span>
+                </div>
+                <button id="glowToggle" type="button" role="switch" aria-checked="false" class="switch">
+                  <span class="switch-knob"></span>
+                </button>
+              </label>
+
+              <div id="glowControls" class="optional-panel hidden">
+                <div class="control-row">
+                  <label for="glowSizeSlider" class="sub-label">Glow Spread</label>
+                  <span id="glowSizeReadout" class="font-mono" style="font-size:12px;color:var(--text-muted);">20px</span>
+                </div>
+                <input id="glowSizeSlider" type="range" min="2" max="64" step="1" value="20" class="studio-slider" />
+
+                <div class="control-row">
+                  <label for="glowIntensitySlider" class="sub-label">Glow Intensity</label>
+                  <span id="glowIntensityReadout" class="font-mono" style="font-size:12px;color:var(--text-muted);">75%</span>
+                </div>
+                <input id="glowIntensitySlider" type="range" min="10" max="100" step="1" value="75" class="studio-slider" />
+
+                <div class="hex-row">
+                  <label class="color-picker-wrap" title="Pick glow color">
+                    <input id="glowColorPicker" type="color" value="#FFFFFF" aria-label="Glow color" />
+                    <span id="glowColorPreview" style="display:block;width:100%;height:100%;background:#FFFFFF;"></span>
+                  </label>
+                  <input id="glowHexInput" type="text" maxlength="7" value="#FFFFFF" class="hex-input font-mono" aria-label="Glow hex color" />
+                </div>
+              </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <!-- Optional: Outer Rim (Double Outline) -->
+            <section class="control-group">
+              <label class="switch-row">
+                <div>
+                  <span class="control-label" style="display:block;">Outer Rim</span>
+                  <span class="helper-text">Second border ring outside the outline</span>
+                </div>
+                <button id="rimToggle" type="button" role="switch" aria-checked="false" class="switch">
+                  <span class="switch-knob"></span>
+                </button>
+              </label>
+
+              <div id="rimControls" class="optional-panel hidden">
+                <div class="control-row">
+                  <label for="rimSizeSlider" class="sub-label">Rim Thickness</label>
+                  <span id="rimSizeReadout" class="font-mono" style="font-size:12px;color:var(--text-muted);">4px</span>
+                </div>
+                <input id="rimSizeSlider" type="range" min="1" max="24" step="1" value="4" class="studio-slider" />
+
+                <div class="hex-row">
+                  <label class="color-picker-wrap" title="Pick rim color">
+                    <input id="rimColorPicker" type="color" value="#09090B" aria-label="Outer rim color" />
+                    <span id="rimColorPreview" style="display:block;width:100%;height:100%;background:#09090B;"></span>
+                  </label>
+                  <input id="rimHexInput" type="text" maxlength="7" value="#09090B" class="hex-input font-mono" aria-label="Outer rim hex color" />
+                </div>
+              </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <!-- Optional: Drop Shadow -->
+            <section class="control-group">
+              <label class="switch-row">
+                <div>
+                  <span class="control-label" style="display:block;">Drop Shadow</span>
+                  <span class="helper-text">Directional elevation shadow behind cutout</span>
+                </div>
+                <button id="shadowToggle" type="button" role="switch" aria-checked="false" class="switch">
+                  <span class="switch-knob"></span>
+                </button>
+              </label>
+
+              <div id="shadowControls" class="optional-panel hidden">
+                <div class="control-row">
+                  <label for="shadowBlurSlider" class="sub-label">Shadow Blur</label>
+                  <span id="shadowBlurReadout" class="font-mono" style="font-size:12px;color:var(--text-muted);">16px</span>
+                </div>
+                <input id="shadowBlurSlider" type="range" min="0" max="48" step="1" value="16" class="studio-slider" />
+
+                <div class="control-row">
+                  <label for="shadowOpacitySlider" class="sub-label">Shadow Opacity</label>
+                  <span id="shadowOpacityReadout" class="font-mono" style="font-size:12px;color:var(--text-muted);">45%</span>
+                </div>
+                <input id="shadowOpacitySlider" type="range" min="10" max="100" step="1" value="45" class="studio-slider" />
+
+                <div class="control-row">
+                  <label for="shadowXSlider" class="sub-label">Offset X</label>
+                  <span id="shadowXReadout" class="font-mono" style="font-size:12px;color:var(--text-muted);">0px</span>
+                </div>
+                <input id="shadowXSlider" type="range" min="-32" max="32" step="1" value="0" class="studio-slider" />
+
+                <div class="control-row">
+                  <label for="shadowYSlider" class="sub-label">Offset Y</label>
+                  <span id="shadowYReadout" class="font-mono" style="font-size:12px;color:var(--text-muted);">8px</span>
+                </div>
+                <input id="shadowYSlider" type="range" min="-32" max="32" step="1" value="8" class="studio-slider" />
+
+                <div class="hex-row">
+                  <label class="color-picker-wrap" title="Pick shadow color">
+                    <input id="shadowColorPicker" type="color" value="#000000" aria-label="Shadow color" />
+                    <span id="shadowColorPreview" style="display:block;width:100%;height:100%;background:#000000;"></span>
+                  </label>
+                  <input id="shadowHexInput" type="text" maxlength="7" value="#000000" class="hex-input font-mono" aria-label="Shadow hex color" />
+                </div>
+              </div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <!-- Output Resolution -->
+            <section class="control-group">
+              <span class="control-label">Output Resolution</span>
+
+              <div class="segmented" style="grid-template-columns:1fr 1fr 1fr;">
+                <button id="resOriginalBtn" type="button" class="seg-btn active">Original</button>
+                <button id="resExpandBtn" type="button" class="seg-btn">Expand</button>
+                <button id="resCustomBtn" type="button" class="seg-btn">Custom</button>
+              </div>
+
+              <div id="customResControls" class="optional-panel hidden">
+                <div class="res-inputs">
+                  <label class="res-field" aria-label="Output width in pixels">
+                    <span>W</span>
+                    <input id="customWidthInput" type="number" min="16" max="8192" value="512" class="font-mono" />
+                  </label>
+                  <span style="font-size:12px;color:var(--text-muted);">×</span>
+                  <label class="res-field" aria-label="Output height in pixels">
+                    <span>H</span>
+                    <input id="customHeightInput" type="number" min="16" max="8192" value="512" class="font-mono" />
+                  </label>
+                  <button id="customLockBtn" type="button" class="lock-btn active font-mono" title="Lock 1:1 square ratio">1:1</button>
+                </div>
+                <div id="resPresets" class="preset-grid" style="grid-template-columns:repeat(5,1fr);"></div>
+              </div>
+
+              <label id="forceSquareRow" class="switch-row" style="margin-top:2px;">
+                <div>
+                  <span class="sub-label" style="display:block;color:var(--text-primary);">Force 1:1 Square</span>
+                  <span class="helper-text">Pads non-square images to 1:1 without stretching.</span>
+                </div>
+                <button id="forceSquareToggle" type="button" role="switch" aria-checked="false" class="switch">
+                  <span class="switch-knob"></span>
+                </button>
+              </label>
+
+              <label id="fadeEdgesRow" class="switch-row" style="margin-top:2px;">
+                <div>
+                  <span class="sub-label" style="display:block;color:var(--text-primary);">Fade Effects at Edges</span>
+                  <span class="helper-text">Softly fades outlines, glow &amp; shadows at borders without shrinking the image.</span>
+                </div>
+                <button id="fadeEdgesToggle" type="button" role="switch" aria-checked="true" class="switch on">
+                  <span class="switch-knob"></span>
+                </button>
+              </label>
+
+              <p id="resHelperText" class="helper-text">
+                Keeps each image at its exact original resolution without shrinking artwork.
+              </p>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <!-- Contour & Edge Options -->
+            <section class="control-group">
+              <span class="control-label">Contour &amp; Pixel Options</span>
+
+              <span class="sub-label">Pixel Art Sharpness</span>
+              <div class="segmented" style="grid-template-columns:1fr 1fr 1fr;">
+                <button id="pixelAutoBtn" type="button" class="seg-btn active">Auto</button>
+                <button id="pixelSharpBtn" type="button" class="seg-btn">Sharp</button>
+                <button id="pixelSmoothBtn" type="button" class="seg-btn">Smooth</button>
+              </div>
+              <p class="helper-text">Sharp prevents blur on pixel art; Auto enables sharp scaling for icons ≤256px.</p>
+
+              <span class="sub-label" style="margin-top:4px;">Outline Edge Finish</span>
+              <div class="segmented" style="grid-template-columns:1fr 1fr 1fr;">
+                <button id="edgeAutoBtn" type="button" class="seg-btn active">Auto</button>
+                <button id="edgeSmoothBtn" type="button" class="seg-btn">Smooth</button>
+                <button id="edgeCrispBtn" type="button" class="seg-btn">Crisp</button>
+              </div>
+
+              <div class="control-row" style="margin-top:4px;">
+                <label for="alphaCutoffSlider" class="sub-label">Transparency Cutoff</label>
+                <span id="alphaCutoffReadout" class="font-mono" style="font-size:12px;color:var(--text-muted);">24</span>
+              </div>
+              <input id="alphaCutoffSlider" type="range" min="1" max="160" step="1" value="24" class="studio-slider" />
+              <p class="helper-text">Ignores faint transparent fringe pixels below this alpha value.</p>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <!-- Preview Backdrop -->
+            <section class="control-group">
+              <div>
+                <span class="control-label" style="display:block;">Preview Backdrop</span>
+                <p class="helper-text" style="margin-top:2px;">Display only — exported PNGs remain transparent.</p>
+              </div>
+              <div id="backdropGrid" class="backdrop-grid"></div>
+            </section>
+
+            <div class="section-divider"></div>
+
+            <!-- Theme -->
+            <section class="control-group">
+              <span class="control-label">Appearance</span>
+              <div class="segmented">
+                <button id="themeDarkBtn" type="button" class="seg-btn active">Dark</button>
+                <button id="themeLightBtn" type="button" class="seg-btn">Light</button>
+              </div>
+            </section>
+          </div>
+        </aside>
+
+        <!-- Main Viewport -->
+        <main class="main-area">
+          <!-- Export Progress Banner -->
+          <div id="exportBanner" class="banner banner-info hidden">
+            <span id="exportProgressText" style="font-weight:500;">Rendering...</span>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="progress-track">
+                <div id="exportProgressFill" class="progress-fill" style="width:0%;"></div>
+              </div>
+              <span id="exportProgressCount" class="font-mono">0/0</span>
+            </div>
+          </div>
+
+          <!-- Notice Banner -->
+          <div id="noticeBanner" class="banner banner-warn hidden">
+            <span id="noticeText"></span>
+            <button id="dismissNoticeBtn" type="button" class="ghost-btn" aria-label="Dismiss notice">✕</button>
+          </div>
+
+          <!-- Duplicate Filename Banner -->
+          <div id="dupeBanner" class="banner banner-neutral hidden">
+            <span id="dupeText"></span>
+          </div>
+
+          <!-- Empty State -->
+          <section id="emptyState" class="empty-wrap">
+            <div class="empty-inner">
+              <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+                <button id="openMobileSidebarEmpty" type="button" class="secondary-btn mobile-only">
+                  Outline Settings
+                </button>
+              </div>
+              <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Import images">
+                <div class="drop-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <h1 class="drop-title">Drop transparent images or folders here</h1>
+                <p class="drop-sub">
+                  Import PNG, WebP, SVG, or GIF cutouts in bulk. Customize outline thickness, color, glow, rim, and shadow, then download one ZIP with all original filenames preserved.
+                </p>
+                <div class="drop-actions" id="dropActions">
+                  <button id="selectImagesBtn" type="button" class="primary-btn">Select Images</button>
+                  <button id="selectFolderBtn" type="button" class="secondary-btn">Select Folder</button>
+                  <button id="loadSamplesBtn" type="button" class="ghost-btn">Load Sample Pack</button>
+                </div>
+                <p id="dropFootnote" class="drop-footnote">
+                  Processed locally in your browser · Transparent backgrounds preserved · 12px #FFFFFF outline active
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Populated State -->
+          <section id="populatedState" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
+            <div class="workspace-bar">
+              <div class="meta-strip tabular-nums">
+                <strong id="batchCountLabel">0 images</strong>
+                <span aria-hidden="true">·</span>
+                <span id="batchSizeLabel" class="font-mono">0 B</span>
+                <span aria-hidden="true">·</span>
+                <span>Original filenames preserved</span>
+              </div>
+
+              <div class="toolbar-actions">
+                <label id="gridZoomWrap" class="grid-zoom-wrap" title="Adjust preview card size">
+                  <span>Zoom</span>
+                  <input id="gridZoomSlider" type="range" min="120" max="420" step="10" value="220" class="studio-slider" aria-label="Grid card zoom size" />
+                  <span id="gridZoomReadout" class="font-mono">220px</span>
+                </label>
+                <div id="searchWrap" class="search-wrap hidden">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input id="searchInput" type="text" placeholder="Filter filename..." aria-label="Filter imported images by filename" class="search-input" />
+                </div>
+                <button id="openMobileSidebarBtn" type="button" class="secondary-btn mobile-only">Settings</button>
+                <button id="addMoreBtn" type="button" class="secondary-btn">Add More</button>
+                <button id="clearAllBtn" type="button" class="secondary-btn danger-btn">Clear</button>
+              </div>
+            </div>
+
+            <!-- Grid View -->
+            <div id="gridView" class="grid-scroll">
+              <div id="imageGrid" class="image-grid"></div>
+              <div id="emptyFilterState" class="hidden" style="text-align:center;padding:80px 20px;">
+                <p id="emptyFilterText" style="font-size:14px;color:var(--text-secondary);margin:0;"></p>
+                <button id="clearFilterBtn" type="button" class="ghost-btn" style="margin-top:12px;color:#3b82f6;">Clear filter</button>
+              </div>
+            </div>
+
+            <!-- Inspector View -->
+            <div id="inspectorView" class="inspector-wrap hidden">
+              <div class="inspector-bar">
+                <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                  <button id="backToGridBtn" type="button" class="ghost-btn">← All Images</button>
+                  <span style="color:var(--border-strong);">/</span>
+                  <div style="min-width:0;">
+                    <p id="inspectorName" class="card-name" style="font-weight:600;"></p>
+                    <p id="inspectorDims" class="card-dims font-mono"></p>
+                  </div>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div class="segmented" style="grid-template-columns:1fr 1fr;">
+                    <button id="compareOutlinedBtn" type="button" class="seg-btn active">Outlined</button>
+                    <button id="compareOriginalBtn" type="button" class="seg-btn">Original</button>
+                  </div>
+
+                  <div class="zoom-group" aria-label="Inspector zoom controls">
+                    <button id="zoomFitBtn" type="button" class="zoom-btn active font-mono">Fit</button>
+                    <button id="zoomOutBtn" type="button" class="zoom-btn font-mono" title="Zoom out" aria-label="Zoom out">−</button>
+                    <button id="zoomReadoutBtn" type="button" class="zoom-btn font-mono" title="Reset to 100% actual pixels">100%</button>
+                    <button id="zoomInBtn" type="button" class="zoom-btn font-mono" title="Zoom in" aria-label="Zoom in">+</button>
+                  </div>
+
+                  <div class="stepper">
+                    <button id="prevImgBtn" type="button" aria-label="Previous image">‹</button>
+                    <span id="stepperCount" class="font-mono" style="font-size:11px;padding:0 6px;">1 / 1</span>
+                    <button id="nextImgBtn" type="button" aria-label="Next image">›</button>
+                  </div>
+
+                  <button id="saveSingleBtn" type="button" class="secondary-btn">Save File</button>
+                </div>
+              </div>
+
+              <div id="inspectorStage" class="inspector-stage bg-checker-dark">
+                <canvas id="inspectorCanvas"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <!-- Drag Overlay -->
+          <div id="dragOverlay" class="drag-overlay">
+            <div class="drag-modal">
+              <p style="margin:0;font-size:16px;font-weight:600;color:var(--text-primary);">Drop images to add to batch</p>
+              <p style="margin:6px 0 0;font-size:12px;color:var(--text-muted);">Original filenames and transparent backgrounds are preserved</p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        'use strict';
+
+        // -----------------------------
+        // Constants & State
+        // -----------------------------
+        const DEFAULT_CONFIG = {
+          thickness: 12,
+          scaleWithResolution: true,
+          color: '#FFFFFF',
+          opacity: 1,
+          glowEnabled: false,
+          glowSize: 20,
+          glowIntensity: 0.75,
+          glowColor: '#FFFFFF',
+          rimEnabled: false,
+          rimSize: 4,
+          rimColor: '#09090B',
+          shadowEnabled: false,
+          shadowBlur: 16,
+          shadowOpacity: 0.45,
+          shadowX: 0,
+          shadowY: 8,
+          shadowColor: '#000000',
+          resolutionMode: 'original', // 'original' | 'expand' | 'custom'
+          forceSquare: false,
+          fadeAtEdges: true,
+          customWidth: 512,
+          customHeight: 512,
+          customLockSquare: true,
+          pixelArtMode: 'auto', // 'auto' | 'sharp' | 'smooth'
+          edgeStyle: 'auto', // 'auto' | 'smooth' | 'crisp'
+          alphaCutoff: 24,
+        };
+
+        const RES_PRESETS = [128, 256, 512, 1024, 2048];
+        const ZOOM_STEPS = [25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1200, 1600, 2400, 3200];
+
+        const COLOR_SWATCHES = [
+          { label: 'Pure White', hex: '#FFFFFF' },
+          { label: 'Warm Cream', hex: '#FFFDF5' },
+          { label: 'Obsidian', hex: '#09090B' },
+          { label: 'Crimson', hex: '#EF4444' },
+          { label: 'Cobalt', hex: '#2563EB' },
+          { label: 'Emerald', hex: '#10B981' },
+          { label: 'Amber', hex: '#F59E0B' },
+          { label: 'Violet', hex: '#7C3AED' },
+        ];
+
+        const THICKNESS_PRESETS = [0, 4, 8, 12, 20, 32];
+
+        const BACKDROP_OPTIONS = [
+          { id: 'checker-dark', label: 'Dark Grid', cls: 'bg-checker-dark' },
+          { id: 'checker-light', label: 'Light Grid', cls: 'bg-checker-light' },
+          { id: 'slate', label: 'Slate', cls: 'bg-backdrop-slate' },
+          { id: 'black', label: 'Black', cls: 'bg-backdrop-black' },
+        ];
+
+        const ACCEPTED_EXT = /\.(png|webp|gif|svg|jpe?g|bmp|avif|ico)$/i;
+
+        const state = {
+          theme: 'dark',
+          backdrop: 'checker-dark',
+          viewMode: 'grid',
+          inspectedId: null,
+          compareOriginal: false,
+          zoomMode: 'fit', // 'fit' | 'custom'
+          zoomPercent: 100,
+          gridCardSize: 220,
+          searchQuery: '',
+          isExporting: false,
+          images: [],
+          config: { ...DEFAULT_CONFIG },
+        };
+
+        try {
+          const savedTheme = localStorage.getItem('contourbatch-theme');
+          if (savedTheme === 'light' || savedTheme === 'dark') {
+            state.theme = savedTheme;
+          }
+        } catch {}
+
+        // -----------------------------
+        // DOM References
+        // -----------------------------
+        const el = (id) => document.getElementById(id);
+        const fileInput = el('fileInput');
+        const folderInput = el('folderInput');
+        const navGrid = el('navGrid');
+        const navInspector = el('navInspector');
+        const downloadZipBtn = el('downloadZipBtn');
+        const downloadZipLabel = el('downloadZipLabel');
+        const sidebar = el('sidebar');
+        const mobileBackdrop = el('mobileBackdrop');
+        const resetBtn = el('resetBtn');
+
+        const thicknessSlider = el('thicknessSlider');
+        const thicknessInput = el('thicknessInput');
+        const thicknessPresets = el('thicknessPresets');
+        const scaleWithResToggle = el('scaleWithResToggle');
+        const swatchGrid = el('swatchGrid');
+        const colorReadout = el('colorReadout');
+        const colorPicker = el('colorPicker');
+        const colorPreviewBlock = el('colorPreviewBlock');
+        const hexInput = el('hexInput');
+        const opacitySlider = el('opacitySlider');
+        const opacityReadout = el('opacityReadout');
+
+        const glowToggle = el('glowToggle');
+        const glowControls = el('glowControls');
+        const glowSizeSlider = el('glowSizeSlider');
+        const glowSizeReadout = el('glowSizeReadout');
+        const glowIntensitySlider = el('glowIntensitySlider');
+        const glowIntensityReadout = el('glowIntensityReadout');
+        const glowColorPicker = el('glowColorPicker');
+        const glowColorPreview = el('glowColorPreview');
+        const glowHexInput = el('glowHexInput');
+
+        const rimToggle = el('rimToggle');
+        const rimControls = el('rimControls');
+        const rimSizeSlider = el('rimSizeSlider');
+        const rimSizeReadout = el('rimSizeReadout');
+        const rimColorPicker = el('rimColorPicker');
+        const rimColorPreview = el('rimColorPreview');
+        const rimHexInput = el('rimHexInput');
+
+        const shadowToggle = el('shadowToggle');
+        const shadowControls = el('shadowControls');
+        const shadowBlurSlider = el('shadowBlurSlider');
+        const shadowBlurReadout = el('shadowBlurReadout');
+        const shadowOpacitySlider = el('shadowOpacitySlider');
+        const shadowOpacityReadout = el('shadowOpacityReadout');
+        const shadowXSlider = el('shadowXSlider');
+        const shadowXReadout = el('shadowXReadout');
+        const shadowYSlider = el('shadowYSlider');
+        const shadowYReadout = el('shadowYReadout');
+        const shadowColorPicker = el('shadowColorPicker');
+        const shadowColorPreview = el('shadowColorPreview');
+        const shadowHexInput = el('shadowHexInput');
+
+        const resOriginalBtn = el('resOriginalBtn');
+        const resExpandBtn = el('resExpandBtn');
+        const resCustomBtn = el('resCustomBtn');
+        const customResControls = el('customResControls');
+        const customWidthInput = el('customWidthInput');
+        const customHeightInput = el('customHeightInput');
+        const customLockBtn = el('customLockBtn');
+        const resPresets = el('resPresets');
+        const forceSquareRow = el('forceSquareRow');
+        const forceSquareToggle = el('forceSquareToggle');
+        const fadeEdgesRow = el('fadeEdgesRow');
+        const fadeEdgesToggle = el('fadeEdgesToggle');
+        const resHelperText = el('resHelperText');
+
+        const pixelAutoBtn = el('pixelAutoBtn');
+        const pixelSharpBtn = el('pixelSharpBtn');
+        const pixelSmoothBtn = el('pixelSmoothBtn');
+        const edgeAutoBtn = el('edgeAutoBtn');
+        const edgeSmoothBtn = el('edgeSmoothBtn');
+        const edgeCrispBtn = el('edgeCrispBtn');
+        const alphaCutoffSlider = el('alphaCutoffSlider');
+        const alphaCutoffReadout = el('alphaCutoffReadout');
+        const backdropGrid = el('backdropGrid');
+        const themeDarkBtn = el('themeDarkBtn');
+        const themeLightBtn = el('themeLightBtn');
+
+        const exportBanner = el('exportBanner');
+        const exportProgressText = el('exportProgressText');
+        const exportProgressFill = el('exportProgressFill');
+        const exportProgressCount = el('exportProgressCount');
+        const noticeBanner = el('noticeBanner');
+        const noticeText = el('noticeText');
+        const dupeBanner = el('dupeBanner');
+        const dupeText = el('dupeText');
+
+        const emptyState = el('emptyState');
+        const populatedState = el('populatedState');
+        const dropzone = el('dropzone');
+        const dropFootnote = el('dropFootnote');
+        const batchCountLabel = el('batchCountLabel');
+        const batchSizeLabel = el('batchSizeLabel');
+        const gridZoomWrap = el('gridZoomWrap');
+        const gridZoomSlider = el('gridZoomSlider');
+        const gridZoomReadout = el('gridZoomReadout');
+        const searchWrap = el('searchWrap');
+        const searchInput = el('searchInput');
+        const gridView = el('gridView');
+        const imageGrid = el('imageGrid');
+        const emptyFilterState = el('emptyFilterState');
+        const emptyFilterText = el('emptyFilterText');
+
+        const inspectorView = el('inspectorView');
+        const inspectorName = el('inspectorName');
+        const inspectorDims = el('inspectorDims');
+        const inspectorStage = el('inspectorStage');
+        const inspectorCanvas = el('inspectorCanvas');
+        const compareOutlinedBtn = el('compareOutlinedBtn');
+        const compareOriginalBtn = el('compareOriginalBtn');
+        const zoomFitBtn = el('zoomFitBtn');
+        const zoomOutBtn = el('zoomOutBtn');
+        const zoomReadoutBtn = el('zoomReadoutBtn');
+        const zoomInBtn = el('zoomInBtn');
+        const prevImgBtn = el('prevImgBtn');
+        const nextImgBtn = el('nextImgBtn');
+        const stepperCount = el('stepperCount');
+        const saveSingleBtn = el('saveSingleBtn');
+        const dragOverlay = el('dragOverlay');
+
+        // -----------------------------
+        // Helpers & Color Parsing
+        // -----------------------------
+        function isValidHex(hex) {
+          return /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(hex.trim());
+        }
+
+        function parseHex(hex) {
+          const clean = hex.replace('#', '').trim();
+          if (clean.length === 3) {
+            return {
+              r: parseInt(clean[0] + clean[0], 16) || 255,
+              g: parseInt(clean[1] + clean[1], 16) || 255,
+              b: parseInt(clean[2] + clean[2], 16) || 255,
+            };
+          }
+          if (clean.length === 6) {
+            const r = parseInt(clean.slice(0, 2), 16);
+            const g = parseInt(clean.slice(2, 4), 16);
+            const b = parseInt(clean.slice(4, 6), 16);
+            if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+              return { r, g, b };
+            }
+          }
+          return { r: 255, g: 255, b: 255 };
+        }
+
+        function isJpegName(name) {
+          return /\.(jpe?g)$/i.test(name);
+        }
+
+        function getOutputMime(name, originalMime) {
+          const lower = name.toLowerCase();
+          if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+          if (lower.endsWith('.webp')) return 'image/webp';
+          if (lower.endsWith('.png')) return 'image/png';
+          if (originalMime === 'image/jpeg' || originalMime === 'image/webp') return originalMime;
+          return 'image/png';
+        }
+
+        function formatBytes(bytes) {
+          if (bytes < 1024) return bytes + ' B';
+          if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+          return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function getBackdropClass(id) {
+          const found = BACKDROP_OPTIONS.find((b) => b.id === id);
+          return found ? found.cls : 'bg-checker-dark';
+        }
+
+        // -----------------------------
+        // Exact 2D Euclidean Distance Transform + Outline + Rim + Glow + Shadow Engine
+        // -----------------------------
+        function edt1d(f, d, v, z, n, infThreshold) {
+          let firstValid = -1;
+          for (let i = 0; i < n; i++) {
+            if (f[i] < infThreshold) {
+              firstValid = i;
+              break;
+            }
+          }
+          if (firstValid === -1) {
+            for (let i = 0; i < n; i++) d[i] = infThreshold;
+            return;
+          }
+
+          let k = 0;
+          v[0] = firstValid;
+          z[0] = -Infinity;
+          z[1] = Infinity;
+
+          for (let q = firstValid + 1; q < n; q++) {
+            if (f[q] >= infThreshold) continue;
+            const fqPlusQ2 = f[q] + q * q;
+            let s = 0;
+            while (true) {
+              const vk = v[k];
+              s = (fqPlusQ2 - (f[vk] + vk * vk)) / (2 * (q - vk));
+              if (s <= z[k]) k--;
+              else break;
+            }
+            k++;
+            v[k] = q;
+            z[k] = s;
+            z[k + 1] = Infinity;
+          }
+
+          k = 0;
+          for (let q = 0; q < n; q++) {
+            while (z[k + 1] < q) k++;
+            const vk = v[k];
+            const dx = q - vk;
+            d[q] = dx * dx + f[vk];
+          }
+        }
+
+        function computeDistanceField2D(mask, width, height) {
+          const inf = (width + height) * (width + height) + 1;
+          const grid = new Float64Array(width * height);
+          for (let i = 0; i < width * height; i++) {
+            grid[i] = mask[i] ? 0 : inf;
+          }
+          const maxDim = Math.max(width, height);
+          const f = new Float64Array(maxDim);
+          const d = new Float64Array(maxDim);
+          const v = new Int32Array(maxDim);
+          const z = new Float64Array(maxDim + 1);
+
+          for (let x = 0; x < width; x++) {
+            for (let y = 0; y < height; y++) f[y] = grid[y * width + x];
+            edt1d(f, d, v, z, height, inf);
+            for (let y = 0; y < height; y++) grid[y * width + x] = d[y];
+          }
+
+          for (let y = 0; y < height; y++) {
+            const off = y * width;
+            for (let x = 0; x < width; x++) f[x] = grid[off + x];
+            edt1d(f, d, v, z, width, inf);
+            for (let x = 0; x < width; x++) grid[off + x] = d[x];
+          }
+          return grid;
+        }
+
+        const opaqueBoundsCache = new WeakMap();
+
+        function getOpaqueBounds(imgEl, natW, natH, cutoff) {
+          if (!imgEl || !natW || !natH) {
+            return { minX: 0, minY: 0, maxX: Math.max(0, natW - 1), maxY: Math.max(0, natH - 1) };
+          }
+          const safeCutoff = Math.max(1, Math.min(255, cutoff || 24));
+          const cached = opaqueBoundsCache.get(imgEl);
+          if (cached && cached.cutoff === safeCutoff) {
+            return cached.bounds;
+          }
+
+          const c = document.createElement('canvas');
+          c.width = natW;
+          c.height = natH;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          if (!ctx) {
+            return { minX: 0, minY: 0, maxX: natW - 1, maxY: natH - 1 };
+          }
+          ctx.clearRect(0, 0, natW, natH);
+          ctx.drawImage(imgEl, 0, 0, natW, natH);
+          const data = ctx.getImageData(0, 0, natW, natH).data;
+
+          let minX = natW;
+          let minY = natH;
+          let maxX = -1;
+          let maxY = -1;
+
+          for (let y = 0; y < natH; y++) {
+            const rowOff = y * natW;
+            for (let x = 0; x < natW; x++) {
+              if (data[(rowOff + x) * 4 + 3] >= safeCutoff) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+
+          const bounds =
+            maxX >= minX && maxY >= minY
+              ? { minX, minY, maxX, maxY }
+              : { minX: 0, minY: 0, maxX: natW - 1, maxY: natH - 1 };
+
+          opaqueBoundsCache.set(imgEl, { cutoff: safeCutoff, bounds });
+          return bounds;
+        }
+
+        function isPixelSharpFor(natW, natH, cfg) {
+          if (cfg.pixelArtMode === 'sharp') return true;
+          if (cfg.pixelArtMode === 'smooth') return false;
+          // Auto: treat icons <= 256px (or crisp outline mode) as sharp pixel art
+          return Math.max(natW, natH) <= 256 || cfg.edgeStyle === 'crisp';
+        }
+
+        function isEdgeCrispFor(natW, natH, cfg) {
+          if (cfg.edgeStyle === 'crisp') return true;
+          if (cfg.edgeStyle === 'smooth') return false;
+          // Auto: keep low-pixel art outlines crisp without fuzzy anti-aliased halos
+          return isPixelSharpFor(natW, natH, cfg);
+        }
+
+        function computeContourMetrics(natW, natH, refOutW, refOutH, cfg) {
+          const refDim =
+            cfg.resolutionMode === 'custom'
+              ? Math.max(refOutW, refOutH)
+              : Math.max(natW, natH);
+          const resScale = cfg.scaleWithResolution ? Math.max(0.03125, refDim / 512) : 1;
+          const isCrisp = isEdgeCrispFor(natW, natH, cfg);
+
+          let thick = 0;
+          if (cfg.thickness > 0) {
+            const raw = cfg.thickness * resScale;
+            thick = isCrisp ? Math.max(1, Math.round(raw)) : Math.max(0.85, raw);
+          }
+
+          let rim = 0;
+          if (cfg.rimEnabled && cfg.rimSize > 0) {
+            const raw = cfg.rimSize * resScale;
+            rim = isCrisp ? Math.max(1, Math.round(raw)) : Math.max(0.85, raw);
+          }
+
+          const glow = cfg.glowEnabled && cfg.glowSize > 0 ? Math.max(1, cfg.glowSize * resScale) : 0;
+          const shadowBlur = cfg.shadowEnabled ? Math.max(0, cfg.shadowBlur * resScale) : 0;
+          const shadowX = cfg.shadowEnabled ? cfg.shadowX * resScale : 0;
+          const shadowY = cfg.shadowEnabled ? cfg.shadowY * resScale : 0;
+
+          return { resScale, thick, rim, glow, shadowBlur, shadowX, shadowY };
+        }
+
+        function computeRequiredPaddingFromMetrics(m, cfg, opaqueTarget) {
+          const totalReach = m.thick + m.rim + m.glow;
+          const basePad =
+            totalReach > 0
+              ? opaqueTarget
+                ? Math.max(1, Math.round(totalReach))
+                : Math.ceil(totalReach) + 1
+              : 0;
+
+          let left = basePad;
+          let right = basePad;
+          let top = basePad;
+          let bottom = basePad;
+
+          if (cfg.shadowEnabled) {
+            // Compact shadow clearance so visible blur doesn't clip while avoiding oversized empty margins
+            const sb = Math.ceil(m.shadowBlur * 1.5 + 1);
+            left = Math.max(left, basePad + Math.max(0, Math.ceil(-m.shadowX)) + sb);
+            right = Math.max(right, basePad + Math.max(0, Math.ceil(m.shadowX)) + sb);
+            top = Math.max(top, basePad + Math.max(0, Math.ceil(-m.shadowY)) + sb);
+            bottom = Math.max(bottom, basePad + Math.max(0, Math.ceil(m.shadowY)) + sb);
+          }
+
+          return { left, top, right, bottom };
+        }
+
+        function computeExpandPadding(natW, natH, cfg, opaqueTarget) {
+          const m = computeContourMetrics(natW, natH, natW, natH, cfg);
+          return computeRequiredPaddingFromMetrics(m, cfg, opaqueTarget);
+        }
+
+        function computeOutputLayout(natW, natH, cfg, opaqueTarget, imgEl) {
+          const bounds = imgEl ? getOpaqueBounds(imgEl, natW, natH, cfg.alphaCutoff) : null;
+          const availLeft = bounds ? bounds.minX : 0;
+          const availTop = bounds ? bounds.minY : 0;
+          const availRight = bounds ? Math.max(0, natW - 1 - bounds.maxX) : 0;
+          const availBottom = bounds ? Math.max(0, natH - 1 - bounds.maxY) : 0;
+          const pixelSharp = isPixelSharpFor(natW, natH, cfg);
+
+          if (cfg.resolutionMode === 'custom') {
+            const outW = Math.max(16, Math.min(8192, Math.round(cfg.customWidth || 512)));
+            const outH = Math.max(16, Math.min(8192, Math.round(cfg.customHeight || 512)));
+
+            let fit = Math.min(outW / natW, outH / natH);
+            if (pixelSharp && fit >= 2) {
+              fit = Math.floor(fit);
+            }
+
+            const drawW = Math.max(1, Math.round(natW * fit));
+            const drawH = Math.max(1, Math.round(natH * fit));
+            const drawX = Math.round((outW - drawW) / 2);
+            const drawY = Math.round((outH - drawH) / 2);
+            return { outW, outH, drawW, drawH, drawX, drawY };
+          }
+
+          if (cfg.resolutionMode === 'expand') {
+            const req = computeExpandPadding(natW, natH, cfg, opaqueTarget);
+            const addL = bounds ? Math.max(0, req.left - availLeft) : req.left;
+            const addR = bounds ? Math.max(0, req.right - availRight) : req.right;
+            const addT = bounds ? Math.max(0, req.top - availTop) : req.top;
+            const addB = bounds ? Math.max(0, req.bottom - availBottom) : req.bottom;
+
+            let outW = natW + addL + addR;
+            let outH = natH + addT + addB;
+            let drawX = addL;
+            let drawY = addT;
+
+            if ((cfg.forceSquare || natW === natH) && outW !== outH) {
+              const side = Math.max(outW, outH);
+              drawX += Math.round((side - outW) / 2);
+              drawY += Math.round((side - outH) / 2);
+              outW = side;
+              outH = side;
+            }
+            return { outW, outH, drawW: natW, drawH: natH, drawX, drawY };
+          }
+
+          // Default: 'original' — keep exact WxH (or 1:1 square if forceSquare), never shrink or expand
+          const outW = cfg.forceSquare ? Math.max(natW, natH) : natW;
+          const outH = cfg.forceSquare ? Math.max(natW, natH) : natH;
+          const drawX = Math.round((outW - natW) / 2);
+          const drawY = Math.round((outH - natH) / 2);
+          return { outW, outH, drawW: natW, drawH: natH, drawX, drawY };
+        }
+
+        function computeEdgeFadeFactor(x, y, outW, outH, fadePx) {
+          if (fadePx <= 0) return 1;
+          const d = Math.min(x, outW - 1 - x, y, outH - 1 - y);
+          if (d >= fadePx) return 1;
+          const t = Math.max(0, Math.min(1, (d + 0.35) / fadePx));
+          return t * t * (3 - 2 * t);
+        }
+
+        function renderOutlinedCanvas(img, natW, natH, cfg, options = {}) {
+          const isOpaqueTarget = Boolean(options.opaqueBackground);
+          const layout = computeOutputLayout(natW, natH, cfg, isOpaqueTarget, img);
+          const metrics = computeContourMetrics(natW, natH, layout.outW, layout.outH, cfg);
+          const pixelSharp = isPixelSharpFor(natW, natH, cfg);
+          const edgeCrisp = isEdgeCrispFor(natW, natH, cfg);
+
+          let scale = 1;
+          if (options.maxDimension && Math.max(layout.outW, layout.outH) > options.maxDimension) {
+            scale = options.maxDimension / Math.max(layout.outW, layout.outH);
+          }
+
+          const outW = Math.max(1, Math.round(layout.outW * scale));
+          const outH = Math.max(1, Math.round(layout.outH * scale));
+          const drawW = Math.max(1, Math.round(layout.drawW * scale));
+          const drawH = Math.max(1, Math.round(layout.drawH * scale));
+          const drawX = Math.round(layout.drawX * scale);
+          const drawY = Math.round(layout.drawY * scale);
+
+          const canvas = document.createElement('canvas');
+          canvas.width = outW;
+          canvas.height = outH;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          if (!ctx) return canvas;
+
+          ctx.imageSmoothingEnabled = !pixelSharp;
+          ctx.imageSmoothingQuality = 'high';
+
+          const sThick = metrics.thick > 0 ? Math.max(scale < 1 ? 0.6 : 0.85, metrics.thick * scale) : 0;
+          const sRim = metrics.rim > 0 ? Math.max(scale < 1 ? 0.6 : 0.85, metrics.rim * scale) : 0;
+          const sGlow = metrics.glow > 0 ? Math.max(0.5, metrics.glow * scale) : 0;
+          const hasAnyContour = sThick > 0 || sRim > 0 || sGlow > 0;
+          const shouldFadeEdges = Boolean(cfg.fadeAtEdges) && cfg.resolutionMode !== 'expand' && !isOpaqueTarget;
+          const contourFadePx = shouldFadeEdges
+            ? Math.max(2, Math.min(Math.round(Math.min(outW, outH) * 0.16), Math.ceil((sThick + sRim + sGlow) * 0.9)))
+            : 0;
+
+          if (!hasAnyContour && !cfg.shadowEnabled) {
+            if (isOpaqueTarget) {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, outW, outH);
+            }
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+            return canvas;
+          }
+
+          // Render base silhouette + outline + rim + glow onto working canvas
+          const workCanvas = document.createElement('canvas');
+          workCanvas.width = outW;
+          workCanvas.height = outH;
+          const wctx = workCanvas.getContext('2d', { willReadFrequently: true });
+          wctx.imageSmoothingEnabled = !pixelSharp;
+          wctx.imageSmoothingQuality = 'high';
+          wctx.clearRect(0, 0, outW, outH);
+          wctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+          if (hasAnyContour) {
+            const imageData = wctx.getImageData(0, 0, outW, outH);
+            const data = imageData.data;
+            const totalPixels = outW * outH;
+            const mask = new Uint8Array(totalPixels);
+            let hasFg = false;
+
+            for (let i = 0; i < totalPixels; i++) {
+              if (data[i * 4 + 3] >= cfg.alphaCutoff) {
+                mask[i] = 1;
+                hasFg = true;
+              }
+            }
+
+            if (hasFg) {
+              const distSq = computeDistanceField2D(mask, outW, outH);
+              const outRgb = parseHex(cfg.color);
+              const rimRgb = parseHex(cfg.rimColor);
+              const glowRgb = parseHex(cfg.glowColor);
+              const outerSolid = sThick + sRim;
+              const maxReach = outerSolid + sGlow + 1.5;
+              const maxReachSq = maxReach * maxReach;
+
+              for (let i = 0; i < totalPixels; i++) {
+                const idx = i * 4;
+                const sa = data[idx + 3];
+                if (sa === 255) continue;
+
+                const d2 = distSq[i];
+                if (d2 > maxReachSq) continue;
+
+                const dist = Math.sqrt(d2);
+                const srcA = sa / 255;
+
+                // Determine contour color & alpha behind the original image
+                let bgR = 0;
+                let bgG = 0;
+                let bgB = 0;
+                let bgA = 0;
+
+                // 1. Glow layer (outside solid boundary)
+                if (sGlow > 0 && dist > outerSolid - 0.5) {
+                  const gDist = Math.max(0, dist - outerSolid);
+                  if (gDist < sGlow) {
+                    const u = gDist / sGlow;
+                    const gAlpha = cfg.glowIntensity * Math.pow(1 - u, 2.3);
+                    bgR = glowRgb.r;
+                    bgG = glowRgb.g;
+                    bgB = glowRgb.b;
+                    bgA = gAlpha;
+                  }
+                }
+
+                // 2. Outer Rim (if enabled, sits from sThick to sThick + sRim)
+                if (sRim > 0 && dist <= outerSolid + 1) {
+                  const rimCov = edgeCrisp
+                    ? dist <= outerSolid
+                      ? 1
+                      : 0
+                    : Math.max(0, Math.min(1, outerSolid + 0.75 - dist));
+                  if (rimCov > 0) {
+                    const outA = rimCov + bgA * (1 - rimCov);
+                    if (outA > 0) {
+                      bgR = (rimRgb.r * rimCov + bgR * bgA * (1 - rimCov)) / outA;
+                      bgG = (rimRgb.g * rimCov + bgG * bgA * (1 - rimCov)) / outA;
+                      bgB = (rimRgb.b * rimCov + bgB * bgA * (1 - rimCov)) / outA;
+                      bgA = outA;
+                    }
+                  }
+                }
+
+                // 3. Primary Outline (sits from 0 to sThick)
+                if (sThick > 0 && dist <= sThick + 1) {
+                  const outCov = edgeCrisp
+                    ? dist <= sThick
+                      ? 1
+                      : 0
+                    : Math.max(0, Math.min(1, sThick + 0.75 - dist));
+                  const pAlpha = outCov * cfg.opacity;
+                  if (pAlpha > 0) {
+                    const combA = pAlpha + bgA * (1 - pAlpha);
+                    if (combA > 0) {
+                      bgR = (outRgb.r * pAlpha + bgR * bgA * (1 - pAlpha)) / combA;
+                      bgG = (outRgb.g * pAlpha + bgG * bgA * (1 - pAlpha)) / combA;
+                      bgB = (outRgb.b * pAlpha + bgB * bgA * (1 - pAlpha)) / combA;
+                      bgA = combA;
+                    }
+                  }
+                }
+
+                if (bgA > 0) {
+                  if (contourFadePx > 0) {
+                    const px = i % outW;
+                    const py = (i - px) / outW;
+                    bgA *= computeEdgeFadeFactor(px, py, outW, outH, contourFadePx);
+                  }
+                  if (bgA > 0) {
+                    const finalA = srcA + bgA * (1 - srcA);
+                    if (finalA > 0) {
+                      const invA = 1 / finalA;
+                      const oneMinusSrc = 1 - srcA;
+                      data[idx] = Math.round((data[idx] * srcA + bgR * bgA * oneMinusSrc) * invA);
+                      data[idx + 1] = Math.round(
+                        (data[idx + 1] * srcA + bgG * bgA * oneMinusSrc) * invA
+                      );
+                      data[idx + 2] = Math.round(
+                        (data[idx + 2] * srcA + bgB * bgA * oneMinusSrc) * invA
+                      );
+                      data[idx + 3] = Math.round(finalA * 255);
+                    }
+                  }
+                }
+              }
+
+              wctx.putImageData(imageData, 0, 0);
+            }
+          }
+
+          if (isOpaqueTarget) {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, outW, outH);
+          } else {
+            ctx.clearRect(0, 0, outW, outH);
+          }
+
+          if (cfg.shadowEnabled) {
+            const sRgb = parseHex(cfg.shadowColor);
+            const sBlur = metrics.shadowBlur * scale;
+            const sx = metrics.shadowX * scale;
+            const sy = metrics.shadowY * scale;
+
+            if (shouldFadeEdges) {
+              const shadowFadePx = Math.max(
+                contourFadePx,
+                Math.min(Math.round(Math.min(outW, outH) * 0.18), Math.ceil(sBlur * 1.2 + Math.max(Math.abs(sx), Math.abs(sy))))
+              );
+              const shadowCanvas = document.createElement('canvas');
+              shadowCanvas.width = outW;
+              shadowCanvas.height = outH;
+              const sctx = shadowCanvas.getContext('2d', { willReadFrequently: true });
+              if (sctx) {
+                sctx.shadowColor = `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, ${cfg.shadowOpacity})`;
+                sctx.shadowBlur = sBlur;
+                sctx.shadowOffsetX = sx;
+                sctx.shadowOffsetY = sy;
+                sctx.drawImage(workCanvas, 0, 0);
+                sctx.shadowColor = 'transparent';
+                sctx.shadowBlur = 0;
+                sctx.shadowOffsetX = 0;
+                sctx.shadowOffsetY = 0;
+                sctx.globalCompositeOperation = 'destination-out';
+                sctx.drawImage(workCanvas, 0, 0);
+                sctx.globalCompositeOperation = 'source-over';
+
+                if (shadowFadePx > 0) {
+                  const sData = sctx.getImageData(0, 0, outW, outH);
+                  const sd = sData.data;
+                  for (let y = 0; y < outH; y++) {
+                    const dy = Math.min(y, outH - 1 - y);
+                    for (let x = 0; x < outW; x++) {
+                      const dx = Math.min(x, outW - 1 - x);
+                      const d = dx < dy ? dx : dy;
+                      if (d < shadowFadePx) {
+                        const aIdx = (y * outW + x) * 4 + 3;
+                        if (sd[aIdx] > 0) {
+                          const t = Math.max(0, Math.min(1, (d + 0.35) / shadowFadePx));
+                          sd[aIdx] = Math.round(sd[aIdx] * (t * t * (3 - 2 * t)));
+                        }
+                      }
+                    }
+                  }
+                  sctx.putImageData(sData, 0, 0);
+                }
+                ctx.drawImage(shadowCanvas, 0, 0);
+              }
+              ctx.drawImage(workCanvas, 0, 0);
+            } else {
+              ctx.save();
+              ctx.shadowColor = `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, ${cfg.shadowOpacity})`;
+              ctx.shadowBlur = sBlur;
+              ctx.shadowOffsetX = sx;
+              ctx.shadowOffsetY = sy;
+              ctx.drawImage(workCanvas, 0, 0);
+              ctx.restore();
+            }
+          } else {
+            ctx.drawImage(workCanvas, 0, 0);
+          }
+
+          return canvas;
+        }
+
+        function detectTransparency(img, w, h) {
+          const s = Math.min(1, 128 / Math.max(w, h));
+          const sw = Math.max(1, Math.round(w * s));
+          const sh = Math.max(1, Math.round(h * s));
+          const c = document.createElement('canvas');
+          c.width = sw;
+          c.height = sh;
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          if (!ctx) return false;
+          ctx.drawImage(img, 0, 0, sw, sh);
+          const data = ctx.getImageData(0, 0, sw, sh).data;
+          for (let i = 3; i < data.length; i += 4) {
+            if (data[i] < 250) return true;
+          }
+          return false;
+        }
+
+        function canvasToBlob(canvas, mimeType) {
+          return new Promise((resolve, reject) => {
+            const q = mimeType === 'image/jpeg' || mimeType === 'image/webp' ? 0.95 : undefined;
+            canvas.toBlob(
+              (blob) => (blob ? resolve(blob) : reject(new Error('Canvas encoding failed'))),
+              mimeType,
+              q
+            );
+          });
+        }
+
+        // -----------------------------
+        // Pure-JS PKZIP Builder (Zero external deps, UTF-8 filename safe)
+        // -----------------------------
+        const CRC32_TABLE = (() => {
+          const table = new Uint32Array(256);
+          for (let i = 0; i < 256; i++) {
+            let c = i;
+            for (let k = 0; k < 8; k++) {
+              c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+            }
+            table[i] = c >>> 0;
+          }
+          return table;
+        })();
+
+        function crc32(bytes) {
+          let crc = 0xffffffff;
+          for (let i = 0; i < bytes.length; i++) {
+            crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+          }
+          return (crc ^ 0xffffffff) >>> 0;
+        }
+
+        function buildZipBlob(entries) {
+          const encoder = new TextEncoder();
+          const now = new Date();
+          const dosTime =
+            ((now.getHours() & 0x1f) << 11) |
+            ((now.getMinutes() & 0x3f) << 5) |
+            ((now.getSeconds() >> 1) & 0x1f);
+          const dosDate =
+            (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) |
+            (((now.getMonth() + 1) & 0x0f) << 5) |
+            (now.getDate() & 0x1f);
+
+          const parts = [];
+          const centralRecords = [];
+          let offset = 0;
+
+          for (const entry of entries) {
+            const nameBytes = encoder.encode(entry.name);
+            const data = entry.bytes;
+            const sum = crc32(data);
+
+            const local = new Uint8Array(30 + nameBytes.length);
+            const lv = new DataView(local.buffer);
+            lv.setUint32(0, 0x04034b50, true);
+            lv.setUint16(4, 20, true);
+            lv.setUint16(6, 0x0800, true);
+            lv.setUint16(8, 0, true);
+            lv.setUint16(10, dosTime, true);
+            lv.setUint16(12, dosDate, true);
+            lv.setUint32(14, sum, true);
+            lv.setUint32(18, data.length, true);
+            lv.setUint32(22, data.length, true);
+            lv.setUint16(26, nameBytes.length, true);
+            lv.setUint16(28, 0, true);
+            local.set(nameBytes, 30);
+
+            parts.push(local, data);
+
+            const central = new Uint8Array(46 + nameBytes.length);
+            const cv = new DataView(central.buffer);
+            cv.setUint32(0, 0x02014b50, true);
+            cv.setUint16(4, 20, true);
+            cv.setUint16(6, 20, true);
+            cv.setUint16(8, 0x0800, true);
+            cv.setUint16(10, 0, true);
+            cv.setUint16(12, dosTime, true);
+            cv.setUint16(14, dosDate, true);
+            cv.setUint32(16, sum, true);
+            cv.setUint32(20, data.length, true);
+            cv.setUint32(24, data.length, true);
+            cv.setUint16(28, nameBytes.length, true);
+            cv.setUint16(30, 0, true);
+            cv.setUint16(32, 0, true);
+            cv.setUint16(34, 0, true);
+            cv.setUint16(36, 0, true);
+            cv.setUint32(38, 0, true);
+            cv.setUint32(42, offset, true);
+            central.set(nameBytes, 46);
+            centralRecords.push(central);
+
+            offset += local.length + data.length;
+          }
+
+          let centralSize = 0;
+          for (const rec of centralRecords) {
+            parts.push(rec);
+            centralSize += rec.length;
+          }
+
+          const eocd = new Uint8Array(22);
+          const ev = new DataView(eocd.buffer);
+          ev.setUint32(0, 0x06054b50, true);
+          ev.setUint16(4, 0, true);
+          ev.setUint16(6, 0, true);
+          ev.setUint16(8, entries.length, true);
+          ev.setUint16(10, entries.length, true);
+          ev.setUint32(12, centralSize, true);
+          ev.setUint32(16, offset, true);
+          ev.setUint16(20, 0, true);
+          parts.push(eocd);
+
+          return new Blob(parts, { type: 'application/zip' });
+        }
+
+        // -----------------------------
+        // Sample Transparent PNG Pack Generator
+        // -----------------------------
+        function canvasToFile(canvas, name) {
+          return new Promise((resolve, reject) => {
+            canvas.toBlob((blob) => {
+              if (!blob) return reject(new Error('Sample creation failed'));
+              resolve(new File([blob], name, { type: 'image/png', lastModified: Date.now() }));
+            }, 'image/png');
+          });
+        }
+
+        function generateSampleFiles() {
+          const size = 512;
+
+          const c1 = document.createElement('canvas');
+          c1.width = size;
+          c1.height = size;
+          const g1 = c1.getContext('2d');
+          g1.fillStyle = '#334155';
+          g1.beginPath();
+          g1.roundRect(176, 108, 160, 56, 16);
+          g1.fill();
+          g1.fillStyle = '#0F172A';
+          g1.beginPath();
+          g1.roundRect(84, 146, 344, 240, 38);
+          g1.fill();
+          g1.fillStyle = '#CBD5E1';
+          g1.beginPath();
+          g1.roundRect(84, 146, 344, 62, [38, 38, 0, 0]);
+          g1.fill();
+          g1.fillStyle = '#EF4444';
+          g1.beginPath();
+          g1.arc(146, 134, 18, 0, Math.PI * 2);
+          g1.fill();
+          g1.fillStyle = '#E2E8F0';
+          g1.beginPath();
+          g1.arc(256, 274, 86, 0, Math.PI * 2);
+          g1.fill();
+          g1.fillStyle = '#1E293B';
+          g1.beginPath();
+          g1.arc(256, 274, 66, 0, Math.PI * 2);
+          g1.fill();
+          const lg = g1.createRadialGradient(240, 258, 8, 256, 274, 48);
+          lg.addColorStop(0, '#60A5FA');
+          lg.addColorStop(0.55, '#1D4ED8');
+          lg.addColorStop(1, '#0F172A');
+          g1.fillStyle = lg;
+          g1.beginPath();
+          g1.arc(256, 274, 46, 0, Math.PI * 2);
+          g1.fill();
+
+          const c2 = document.createElement('canvas');
+          c2.width = size;
+          c2.height = size;
+          const g2 = c2.getContext('2d');
+          g2.save();
+          g2.translate(256, 266);
+          g2.rotate(-0.35);
+          const leafGrad = g2.createLinearGradient(-120, -180, 120, 160);
+          leafGrad.addColorStop(0, '#34D399');
+          leafGrad.addColorStop(1, '#059669');
+          g2.fillStyle = leafGrad;
+          g2.beginPath();
+          g2.moveTo(0, -185);
+          g2.bezierCurveTo(155, -135, 175, 45, 0, 145);
+          g2.bezierCurveTo(-175, 45, -155, -135, 0, -185);
+          g2.fill();
+          g2.strokeStyle = '#047857';
+          g2.lineWidth = 16;
+          g2.lineCap = 'round';
+          g2.beginPath();
+          g2.moveTo(0, -135);
+          g2.lineTo(0, 195);
+          g2.stroke();
+          g2.restore();
+
+          const c3 = document.createElement('canvas');
+          c3.width = size;
+          c3.height = size;
+          const g3 = c3.getContext('2d');
+          g3.save();
+          g3.translate(256, 256);
+          g3.rotate(0.55);
+          g3.fillStyle = '#F97316';
+          g3.beginPath();
+          g3.moveTo(-36, 98);
+          g3.quadraticCurveTo(0, 210, 36, 98);
+          g3.closePath();
+          g3.fill();
+          g3.fillStyle = '#DC2626';
+          g3.beginPath();
+          g3.moveTo(-55, 20);
+          g3.lineTo(-118, 108);
+          g3.lineTo(-42, 92);
+          g3.closePath();
+          g3.fill();
+          g3.beginPath();
+          g3.moveTo(55, 20);
+          g3.lineTo(118, 108);
+          g3.lineTo(42, 92);
+          g3.closePath();
+          g3.fill();
+          g3.fillStyle = '#F8FAFC';
+          g3.beginPath();
+          g3.moveTo(0, -172);
+          g3.bezierCurveTo(78, -80, 74, 42, 46, 100);
+          g3.lineTo(-46, 100);
+          g3.bezierCurveTo(-74, 42, -78, -80, 0, -172);
+          g3.fill();
+          g3.fillStyle = '#DC2626';
+          g3.beginPath();
+          g3.moveTo(0, -172);
+          g3.bezierCurveTo(36, -128, 52, -88, 56, -68);
+          g3.lineTo(-56, -68);
+          g3.bezierCurveTo(-52, -88, -36, -128, 0, -172);
+          g3.fill();
+          g3.fillStyle = '#38BDF8';
+          g3.beginPath();
+          g3.arc(0, -4, 24, 0, Math.PI * 2);
+          g3.fill();
+          g3.restore();
+
+          const c4 = document.createElement('canvas');
+          c4.width = size;
+          c4.height = size;
+          const g4 = c4.getContext('2d');
+          g4.strokeStyle = '#94A3B8';
+          g4.lineWidth = 14;
+          g4.lineCap = 'round';
+          for (const xOff of [-46, 0, 46]) {
+            g4.beginPath();
+            g4.moveTo(240 + xOff, 148);
+            g4.bezierCurveTo(222 + xOff, 112, 260 + xOff, 92, 238 + xOff, 64);
+            g4.stroke();
+          }
+          g4.strokeStyle = '#EA580C';
+          g4.lineWidth = 26;
+          g4.beginPath();
+          g4.arc(366, 268, 48, -Math.PI * 0.45, Math.PI * 0.45);
+          g4.stroke();
+          g4.fillStyle = '#F97316';
+          g4.beginPath();
+          g4.moveTo(126, 186);
+          g4.lineTo(354, 186);
+          g4.bezierCurveTo(354, 326, 294, 368, 240, 368);
+          g4.bezierCurveTo(186, 368, 126, 326, 126, 186);
+          g4.fill();
+          g4.fillStyle = '#CBD5E1';
+          g4.beginPath();
+          g4.ellipse(240, 386, 152, 26, 0, 0, Math.PI * 2);
+          g4.fill();
+
+          return Promise.all([
+            canvasToFile(c1, 'camera-icon.png'),
+            canvasToFile(c2, 'monstera-leaf.png'),
+            canvasToFile(c3, 'rocket-patch.png'),
+            canvasToFile(c4, 'espresso-cup.png'),
+          ]);
+        }
+
+        // -----------------------------
+        // File Ingestion
+        // -----------------------------
+        function loadImage(url) {
+          return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('Failed to load image'));
+            img.src = url;
+          });
+        }
+
+        async function extractDroppedFiles(dataTransfer) {
+          const items = dataTransfer.items;
+          if (!items || items.length === 0) return Array.from(dataTransfer.files);
+          const collected = [];
+
+          const traverse = async (entry) => {
+            if (entry.isFile) {
+              await new Promise((res) => {
+                entry.file(
+                  (f) => {
+                    collected.push(f);
+                    res();
+                  },
+                  () => res()
+                );
+              });
+            } else if (entry.isDirectory) {
+              const reader = entry.createReader();
+              while (true) {
+                const batch = await new Promise((res) => {
+                  reader.readEntries(
+                    (entries) => res(entries),
+                    () => res([])
+                  );
+                });
+                if (!batch.length) break;
+                for (const child of batch) await traverse(child);
+              }
+            }
+          };
+
+          const entries = [];
+          for (let i = 0; i < items.length; i++) {
+            const entry = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry();
+            if (entry) entries.push(entry);
+          }
+
+          if (entries.length) {
+            for (const entry of entries) await traverse(entry);
+            return collected;
+          }
+          return Array.from(dataTransfer.files);
+        }
+
+        async function ingestFiles(rawFiles) {
+          if (!rawFiles.length) return;
+          let skipped = 0;
+          const loaded = [];
+
+          for (const file of rawFiles) {
+            const isImg =
+              (file.type && file.type.startsWith('image/')) || ACCEPTED_EXT.test(file.name);
+            if (!isImg) {
+              skipped++;
+              continue;
+            }
+            const url = URL.createObjectURL(file);
+            try {
+              const imgEl = await loadImage(url);
+              const w = imgEl.naturalWidth || imgEl.width;
+              const h = imgEl.naturalHeight || imgEl.height;
+              if (!w || !h) {
+                URL.revokeObjectURL(url);
+                skipped++;
+                continue;
+              }
+              loaded.push({
+                id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`,
+                file,
+                name: file.name,
+                size: file.size,
+                mimeType: file.type || 'image/png',
+                width: w,
+                height: h,
+                objectUrl: url,
+                imageElement: imgEl,
+                hasTransparency: detectTransparency(imgEl, w, h),
+              });
+            } catch {
+              URL.revokeObjectURL(url);
+              skipped++;
+            }
+          }
+
+          if (loaded.length) {
+            state.images.push(...loaded);
+            if (!state.inspectedId) state.inspectedId = state.images[0].id;
+          }
+
+          if (skipped > 0) {
+            showNotice(`Skipped ${skipped} unsupported or unreadable ${skipped === 1 ? 'file' : 'files'}.`);
+          } else {
+            hideNotice();
+          }
+
+          renderAll();
+        }
+
+        function showNotice(msg) {
+          noticeText.textContent = msg;
+          noticeBanner.classList.remove('hidden');
+        }
+
+        function hideNotice() {
+          noticeBanner.classList.add('hidden');
+        }
+
+        // -----------------------------
+        // UI Rendering & Live Previews
+        // -----------------------------
+        let previewRaf = 0;
+        const cardCanvasMap = new Map();
+
+        function applyFixedSubjectSizing(canvas, origW, origH, outW, outH, boxFraction) {
+          // Keep the inner original image at constant visual proportion while never clipping out of the card
+          if (outW >= outH) {
+            const idealW = boxFraction * 100 * (outW / origW);
+            const idealH = idealW * (outH / outW);
+            const clampScale = Math.min(1, 96 / Math.max(idealW, idealH));
+            canvas.style.width = (idealW * clampScale).toFixed(3) + '%';
+            canvas.style.height = 'auto';
+          } else {
+            const idealH = boxFraction * 100 * (outH / origH);
+            const idealW = idealH * (outW / outH);
+            const clampScale = Math.min(1, 96 / Math.max(idealW, idealH));
+            canvas.style.height = (idealH * clampScale).toFixed(3) + '%';
+            canvas.style.width = 'auto';
+          }
+        }
+
+        function applyPixelRendering(canvas, sharp) {
+          canvas.classList.toggle('pixelated', sharp);
+          canvas.style.imageRendering = sharp ? 'pixelated' : 'auto';
+        }
+
+        function renderCardCanvas(imgObj, targetCanvas) {
+          const isOpaque = isJpegName(imgObj.name);
+          const sharp = isPixelSharpFor(imgObj.width, imgObj.height, state.config);
+          const rendered = renderOutlinedCanvas(imgObj.imageElement, imgObj.width, imgObj.height, state.config, {
+            maxDimension: sharp ? 1024 : 380,
+            opaqueBackground: isOpaque,
+          });
+          targetCanvas.width = rendered.width;
+          targetCanvas.height = rendered.height;
+          const ctx = targetCanvas.getContext('2d');
+          if (ctx) {
+            ctx.imageSmoothingEnabled = !sharp;
+            ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+            ctx.drawImage(rendered, 0, 0);
+          }
+
+          const layout = computeOutputLayout(
+            imgObj.width,
+            imgObj.height,
+            state.config,
+            isOpaque,
+            imgObj.imageElement
+          );
+          applyPixelRendering(targetCanvas, sharp);
+
+          if (state.config.resolutionMode === 'expand') {
+            applyFixedSubjectSizing(targetCanvas, layout.drawW, layout.drawH, layout.outW, layout.outH, 0.84);
+          } else {
+            if (layout.outW >= layout.outH) {
+              targetCanvas.style.width = '96%';
+              targetCanvas.style.height = 'auto';
+            } else {
+              targetCanvas.style.height = '96%';
+              targetCanvas.style.width = 'auto';
+            }
+          }
+        }
+
+        function computeEffectiveInspectorScale(imgObj, layout) {
+          const rect = inspectorStage.getBoundingClientRect();
+          const availW = Math.max(240, rect.width - 32);
+          const availH = Math.max(240, rect.height - 32);
+          const curOutW = state.compareOriginal ? imgObj.width : layout.outW;
+          const curOutH = state.compareOriginal ? imgObj.height : layout.outH;
+
+          if (state.zoomMode === 'fit') {
+            const refW = state.config.resolutionMode === 'expand' ? layout.drawW : curOutW;
+            const refH = state.config.resolutionMode === 'expand' ? layout.drawH : curOutH;
+            const ratio = state.config.resolutionMode === 'expand' ? 0.86 : 0.94;
+            return Math.min((availW * ratio) / refW, (availH * ratio) / refH, 32);
+          }
+          return state.zoomPercent / 100;
+        }
+
+        function updateInspectorZoomReadout(scale) {
+          const pct = Math.round(scale * 100);
+          zoomFitBtn.classList.toggle('active', state.zoomMode === 'fit');
+          zoomReadoutBtn.classList.toggle('active', state.zoomMode === 'custom');
+          zoomReadoutBtn.textContent = pct + '%';
+        }
+
+        function renderInspectorCanvas() {
+          const idx = state.images.findIndex((i) => i.id === state.inspectedId);
+          const imgObj = state.images[idx >= 0 ? idx : 0];
+          if (!imgObj) return;
+
+          const isOpaque = isJpegName(imgObj.name);
+          const layout = computeOutputLayout(
+            imgObj.width,
+            imgObj.height,
+            state.config,
+            isOpaque,
+            imgObj.imageElement
+          );
+          const metrics = computeContourMetrics(imgObj.width, imgObj.height, layout.outW, layout.outH, state.config);
+          const sharp = isPixelSharpFor(imgObj.width, imgObj.height, state.config);
+
+          inspectorName.textContent = imgObj.name;
+          const thickLabel = metrics.thick > 0 ? ` · ${Math.round(metrics.thick * 10) / 10}px outline` : '';
+          inspectorDims.textContent = `${imgObj.width}×${imgObj.height} → ${layout.outW}×${layout.outH} px${thickLabel}`;
+          stepperCount.textContent = `${(idx >= 0 ? idx : 0) + 1} / ${state.images.length}`;
+
+          if (state.compareOriginal) {
+            inspectorCanvas.width = imgObj.width;
+            inspectorCanvas.height = imgObj.height;
+            const ctx = inspectorCanvas.getContext('2d');
+            if (ctx) {
+              ctx.imageSmoothingEnabled = !sharp;
+              ctx.clearRect(0, 0, imgObj.width, imgObj.height);
+              ctx.drawImage(imgObj.imageElement, 0, 0, imgObj.width, imgObj.height);
+            }
+          } else {
+            const rendered = renderOutlinedCanvas(
+              imgObj.imageElement,
+              imgObj.width,
+              imgObj.height,
+              state.config,
+              {
+                maxDimension: 2048,
+                opaqueBackground: isOpaque,
+              }
+            );
+            inspectorCanvas.width = rendered.width;
+            inspectorCanvas.height = rendered.height;
+            const ctx = inspectorCanvas.getContext('2d');
+            if (ctx) {
+              ctx.imageSmoothingEnabled = !sharp;
+              ctx.clearRect(0, 0, inspectorCanvas.width, inspectorCanvas.height);
+              ctx.drawImage(rendered, 0, 0);
+            }
+          }
+
+          applyPixelRendering(inspectorCanvas, sharp);
+
+          const curOutW = state.compareOriginal ? imgObj.width : layout.outW;
+          const curOutH = state.compareOriginal ? imgObj.height : layout.outH;
+          const effScale = computeEffectiveInspectorScale(imgObj, layout);
+          const dispW = Math.max(1, Math.round(curOutW * effScale));
+          const dispH = Math.max(1, Math.round(curOutH * effScale));
+
+          inspectorCanvas.style.width = dispW + 'px';
+          inspectorCanvas.style.height = dispH + 'px';
+          updateInspectorZoomReadout(effScale);
+
+          const canPan =
+            inspectorStage.scrollWidth > inspectorStage.clientWidth + 2 ||
+            inspectorStage.scrollHeight > inspectorStage.clientHeight + 2;
+          inspectorStage.classList.toggle('pannable', canPan);
+        }
+
+        function scheduleCanvasRedraw() {
+          cancelAnimationFrame(previewRaf);
+          previewRaf = requestAnimationFrame(() => {
+            if (state.viewMode === 'inspector') {
+              renderInspectorCanvas();
+            } else {
+              for (const [id, info] of cardCanvasMap.entries()) {
+                const imgObj = state.images.find((i) => i.id === id);
+                if (!imgObj) continue;
+                renderCardCanvas(imgObj, info.canvas);
+                const layout = computeOutputLayout(
+                  imgObj.width,
+                  imgObj.height,
+                  state.config,
+                  isJpegName(imgObj.name),
+                  imgObj.imageElement
+                );
+                info.dimsEl.textContent = `${layout.outW}×${layout.outH} · ${imgObj.hasTransparency ? 'Alpha' : 'Opaque'}`;
+              }
+            }
+          });
+        }
+
+        function syncSidebarControls() {
+          const c = state.config;
+          thicknessSlider.value = String(c.thickness);
+          thicknessInput.value = String(c.thickness);
+          Array.from(thicknessPresets.children).forEach((btn) => {
+            btn.classList.toggle('active', Number(btn.dataset.val) === c.thickness);
+          });
+          scaleWithResToggle.classList.toggle('on', c.scaleWithResolution);
+          scaleWithResToggle.setAttribute('aria-checked', String(c.scaleWithResolution));
+
+          colorReadout.textContent = c.color.toUpperCase();
+          colorPicker.value = isValidHex(c.color) ? c.color : '#FFFFFF';
+          colorPreviewBlock.style.background = c.color;
+          if (document.activeElement !== hexInput) hexInput.value = c.color.toUpperCase();
+          Array.from(swatchGrid.children).forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.hex === c.color.toUpperCase());
+          });
+
+          opacitySlider.value = String(Math.round(c.opacity * 100));
+          opacityReadout.textContent = Math.round(c.opacity * 100) + '%';
+
+          glowToggle.classList.toggle('on', c.glowEnabled);
+          glowToggle.setAttribute('aria-checked', String(c.glowEnabled));
+          glowControls.classList.toggle('hidden', !c.glowEnabled);
+          glowSizeSlider.value = String(c.glowSize);
+          glowSizeReadout.textContent = c.glowSize + 'px';
+          glowIntensitySlider.value = String(Math.round(c.glowIntensity * 100));
+          glowIntensityReadout.textContent = Math.round(c.glowIntensity * 100) + '%';
+          glowColorPicker.value = isValidHex(c.glowColor) ? c.glowColor : '#FFFFFF';
+          glowColorPreview.style.background = c.glowColor;
+          if (document.activeElement !== glowHexInput) glowHexInput.value = c.glowColor.toUpperCase();
+
+          rimToggle.classList.toggle('on', c.rimEnabled);
+          rimToggle.setAttribute('aria-checked', String(c.rimEnabled));
+          rimControls.classList.toggle('hidden', !c.rimEnabled);
+          rimSizeSlider.value = String(c.rimSize);
+          rimSizeReadout.textContent = c.rimSize + 'px';
+          rimColorPicker.value = isValidHex(c.rimColor) ? c.rimColor : '#09090B';
+          rimColorPreview.style.background = c.rimColor;
+          if (document.activeElement !== rimHexInput) rimHexInput.value = c.rimColor.toUpperCase();
+
+          shadowToggle.classList.toggle('on', c.shadowEnabled);
+          shadowToggle.setAttribute('aria-checked', String(c.shadowEnabled));
+          shadowControls.classList.toggle('hidden', !c.shadowEnabled);
+          shadowBlurSlider.value = String(c.shadowBlur);
+          shadowBlurReadout.textContent = c.shadowBlur + 'px';
+          shadowOpacitySlider.value = String(Math.round(c.shadowOpacity * 100));
+          shadowOpacityReadout.textContent = Math.round(c.shadowOpacity * 100) + '%';
+          shadowXSlider.value = String(c.shadowX);
+          shadowXReadout.textContent = c.shadowX + 'px';
+          shadowYSlider.value = String(c.shadowY);
+          shadowYReadout.textContent = c.shadowY + 'px';
+          shadowColorPicker.value = isValidHex(c.shadowColor) ? c.shadowColor : '#000000';
+          shadowColorPreview.style.background = c.shadowColor;
+          if (document.activeElement !== shadowHexInput) shadowHexInput.value = c.shadowColor.toUpperCase();
+
+          // Resolution controls
+          resOriginalBtn.classList.toggle('active', c.resolutionMode === 'original');
+          resExpandBtn.classList.toggle('active', c.resolutionMode === 'expand');
+          resCustomBtn.classList.toggle('active', c.resolutionMode === 'custom');
+          customResControls.classList.toggle('hidden', c.resolutionMode !== 'custom');
+          forceSquareRow.classList.toggle('hidden', c.resolutionMode === 'custom');
+
+          if (document.activeElement !== customWidthInput) customWidthInput.value = String(c.customWidth);
+          if (document.activeElement !== customHeightInput) customHeightInput.value = String(c.customHeight);
+          customLockBtn.classList.toggle('active', c.customLockSquare);
+          Array.from(resPresets.children).forEach((btn) => {
+            const v = Number(btn.dataset.val);
+            btn.classList.toggle('active', c.customWidth === v && c.customHeight === v);
+          });
+
+          forceSquareToggle.classList.toggle('on', c.forceSquare);
+          forceSquareToggle.setAttribute('aria-checked', String(c.forceSquare));
+          fadeEdgesRow.classList.toggle('hidden', c.resolutionMode === 'expand');
+          fadeEdgesToggle.classList.toggle('on', c.fadeAtEdges);
+          fadeEdgesToggle.setAttribute('aria-checked', String(c.fadeAtEdges));
+
+          if (c.resolutionMode === 'original') {
+            resHelperText.textContent = c.forceSquare
+              ? 'Keeps original artwork size and pads non-square images to 1:1 square.'
+              : 'Keeps each image at its exact original resolution without shrinking artwork.';
+          } else if (c.resolutionMode === 'expand') {
+            resHelperText.textContent = c.forceSquare
+              ? 'Expands canvas outward and forces 1:1 square dimensions.'
+              : 'Expands canvas outward around artwork so large outlines never clip.';
+          } else {
+            resHelperText.textContent = `Exports every image at exactly ${c.customWidth}×${c.customHeight} px without stretching.`;
+          }
+
+          pixelAutoBtn.classList.toggle('active', c.pixelArtMode === 'auto');
+          pixelSharpBtn.classList.toggle('active', c.pixelArtMode === 'sharp');
+          pixelSmoothBtn.classList.toggle('active', c.pixelArtMode === 'smooth');
+
+          edgeAutoBtn.classList.toggle('active', c.edgeStyle === 'auto');
+          edgeSmoothBtn.classList.toggle('active', c.edgeStyle === 'smooth');
+          edgeCrispBtn.classList.toggle('active', c.edgeStyle === 'crisp');
+
+          alphaCutoffSlider.value = String(c.alphaCutoff);
+          alphaCutoffReadout.textContent = String(c.alphaCutoff);
+
+          gridZoomSlider.value = String(state.gridCardSize);
+          gridZoomReadout.textContent = state.gridCardSize + 'px';
+          imageGrid.style.gridTemplateColumns = `repeat(auto-fill, minmax(${state.gridCardSize}px, 1fr))`;
+
+          Array.from(backdropGrid.children).forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.id === state.backdrop);
+          });
+
+          themeDarkBtn.classList.toggle('active', state.theme === 'dark');
+          themeLightBtn.classList.toggle('active', state.theme === 'light');
+          document.documentElement.classList.toggle('dark', state.theme === 'dark');
+
+          const isDefault = JSON.stringify(c) === JSON.stringify(DEFAULT_CONFIG);
+          resetBtn.classList.toggle('hidden', isDefault);
+
+          dropFootnote.textContent = `Processed locally in your browser · Transparent backgrounds preserved · ${c.thickness}px ${c.color.toUpperCase()} outline active`;
+        }
+
+        function renderGridCards() {
+          cardCanvasMap.clear();
+          imageGrid.innerHTML = '';
+
+          const q = state.searchQuery.trim().toLowerCase();
+          const filtered = q
+            ? state.images.filter((i) => i.name.toLowerCase().includes(q))
+            : state.images;
+
+          emptyFilterState.classList.toggle('hidden', filtered.length > 0);
+          emptyFilterText.textContent = `No images match "${state.searchQuery}"`;
+
+          const bdClass = getBackdropClass(state.backdrop);
+
+          for (const imgObj of filtered) {
+            const card = document.createElement('div');
+            card.className = 'card' + (state.inspectedId === imgObj.id ? ' selected' : '');
+
+            const stage = document.createElement('div');
+            stage.className = 'card-stage ' + bdClass;
+            stage.setAttribute('role', 'button');
+            stage.setAttribute('tabindex', '0');
+            stage.setAttribute('aria-label', 'Inspect ' + imgObj.name);
+            stage.addEventListener('click', () => {
+              state.inspectedId = imgObj.id;
+              state.viewMode = 'inspector';
+              renderAll();
+            });
+            stage.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                state.inspectedId = imgObj.id;
+                state.viewMode = 'inspector';
+                renderAll();
+              }
+            });
+
+            const canvas = document.createElement('canvas');
+            stage.appendChild(canvas);
+
+            const actions = document.createElement('div');
+            actions.className = 'card-actions';
+
+            const inspectBtn = document.createElement('button');
+            inspectBtn.type = 'button';
+            inspectBtn.className = 'icon-btn';
+            inspectBtn.title = 'Inspect full resolution';
+            inspectBtn.textContent = '⤢';
+            inspectBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              state.inspectedId = imgObj.id;
+              state.viewMode = 'inspector';
+              renderAll();
+            });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'icon-btn delete';
+            removeBtn.title = 'Remove image';
+            removeBtn.textContent = '✕';
+            removeBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              URL.revokeObjectURL(imgObj.objectUrl);
+              state.images = state.images.filter((item) => item.id !== imgObj.id);
+              if (state.inspectedId === imgObj.id) {
+                state.inspectedId = state.images[0] ? state.images[0].id : null;
+                if (!state.images.length) state.viewMode = 'grid';
+              }
+              renderAll();
+            });
+
+            actions.appendChild(inspectBtn);
+            actions.appendChild(removeBtn);
+            stage.appendChild(actions);
+
+            const footer = document.createElement('div');
+            footer.className = 'card-footer';
+
+            const nameEl = document.createElement('p');
+            nameEl.className = 'card-name';
+            nameEl.title = imgObj.name;
+            nameEl.textContent = imgObj.name;
+
+            const dimsEl = document.createElement('p');
+            dimsEl.className = 'card-dims font-mono';
+            const layout = computeOutputLayout(
+              imgObj.width,
+              imgObj.height,
+              state.config,
+              isJpegName(imgObj.name),
+              imgObj.imageElement
+            );
+            dimsEl.textContent = `${layout.outW}×${layout.outH} · ${imgObj.hasTransparency ? 'Alpha' : 'Opaque'}`;
+
+            footer.appendChild(nameEl);
+            footer.appendChild(dimsEl);
+            card.appendChild(stage);
+            card.appendChild(footer);
+            imageGrid.appendChild(card);
+
+            cardCanvasMap.set(imgObj.id, { canvas, dimsEl });
+          }
+        }
+
+        function renderAll() {
+          syncSidebarControls();
+
+          const count = state.images.length;
+          downloadZipBtn.disabled = count === 0 || state.isExporting;
+          downloadZipLabel.textContent = count > 0 ? `Download ZIP (${count})` : 'Download ZIP';
+          navInspector.disabled = count === 0;
+          navGrid.classList.toggle('active', state.viewMode === 'grid');
+          navInspector.classList.toggle('active', state.viewMode === 'inspector');
+
+          // Duplicate check
+          const seen = new Set();
+          let dupes = 0;
+          let totalBytes = 0;
+          for (const img of state.images) {
+            totalBytes += img.size;
+            if (seen.has(img.name)) dupes++;
+            else seen.add(img.name);
+          }
+
+          if (dupes > 0) {
+            dupeBanner.classList.remove('hidden');
+            dupeText.textContent = `${dupes} duplicate ${dupes === 1 ? 'filename' : 'filenames'} detected — primary files keep their exact names and collisions are placed in a duplicates subfolder inside the ZIP.`;
+          } else {
+            dupeBanner.classList.add('hidden');
+          }
+
+          if (count === 0) {
+            emptyState.classList.remove('hidden');
+            populatedState.classList.add('hidden');
+            return;
+          }
+
+          emptyState.classList.add('hidden');
+          populatedState.classList.remove('hidden');
+
+          batchCountLabel.textContent = `${count} ${count === 1 ? 'image' : 'images'}`;
+          batchSizeLabel.textContent = formatBytes(totalBytes);
+          searchWrap.classList.toggle('hidden', !(count > 4 && state.viewMode === 'grid'));
+          gridZoomWrap.classList.toggle('hidden', state.viewMode !== 'grid');
+
+          const bdClass = getBackdropClass(state.backdrop);
+          inspectorStage.className = 'inspector-stage ' + bdClass;
+
+          if (state.viewMode === 'inspector') {
+            gridView.classList.add('hidden');
+            inspectorView.classList.remove('hidden');
+            compareOutlinedBtn.classList.toggle('active', !state.compareOriginal);
+            compareOriginalBtn.classList.toggle('active', state.compareOriginal);
+            prevImgBtn.disabled = count <= 1;
+            nextImgBtn.disabled = count <= 1;
+          } else {
+            inspectorView.classList.add('hidden');
+            gridView.classList.remove('hidden');
+            renderGridCards();
+          }
+
+          scheduleCanvasRedraw();
+        }
+
+        // -----------------------------
+        // Build Static Controls
+        // -----------------------------
+        for (const preset of THICKNESS_PRESETS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn font-mono';
+          btn.dataset.val = String(preset);
+          btn.textContent = String(preset);
+          btn.addEventListener('click', () => {
+            state.config.thickness = preset;
+            syncSidebarControls();
+            scheduleCanvasRedraw();
+          });
+          thicknessPresets.appendChild(btn);
+        }
+
+        for (const resVal of RES_PRESETS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn font-mono';
+          btn.dataset.val = String(resVal);
+          btn.textContent = String(resVal);
+          btn.addEventListener('click', () => {
+            state.config.customWidth = resVal;
+            state.config.customHeight = resVal;
+            syncSidebarControls();
+            scheduleCanvasRedraw();
+          });
+          resPresets.appendChild(btn);
+        }
+
+        for (const swatch of COLOR_SWATCHES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn';
+          btn.dataset.hex = swatch.hex;
+          btn.title = swatch.label;
+          btn.setAttribute('aria-label', 'Set outline color to ' + swatch.label);
+          const chip = document.createElement('span');
+          chip.className = 'swatch-chip';
+          chip.style.background = swatch.hex;
+          btn.appendChild(chip);
+          btn.addEventListener('click', () => {
+            state.config.color = swatch.hex;
+            syncSidebarControls();
+            scheduleCanvasRedraw();
+          });
+          swatchGrid.appendChild(btn);
+        }
+
+        for (const opt of BACKDROP_OPTIONS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'backdrop-btn';
+          btn.dataset.id = opt.id;
+          const sw = document.createElement('span');
+          sw.className = 'backdrop-swatch ' + opt.cls;
+          const txt = document.createElement('span');
+          txt.textContent = opt.label;
+          btn.appendChild(sw);
+          btn.appendChild(txt);
+          btn.addEventListener('click', () => {
+            state.backdrop = opt.id;
+            renderAll();
+          });
+          backdropGrid.appendChild(btn);
+        }
+
+        // -----------------------------
+        // Event Listeners
+        // -----------------------------
+        function bindHexInput(inputEl, pickerEl, key) {
+          pickerEl.addEventListener('input', (e) => {
+            state.config[key] = e.target.value.toUpperCase();
+            syncSidebarControls();
+            scheduleCanvasRedraw();
+          });
+          inputEl.addEventListener('input', (e) => {
+            let val = e.target.value.trim();
+            if (!val.startsWith('#')) val = '#' + val;
+            if (isValidHex(val)) {
+              state.config[key] = val.toUpperCase();
+              syncSidebarControls();
+              scheduleCanvasRedraw();
+            }
+          });
+          inputEl.addEventListener('blur', () => {
+            inputEl.value = state.config[key].toUpperCase();
+          });
+        }
+
+        thicknessSlider.addEventListener('input', (e) => {
+          state.config.thickness = Number(e.target.value);
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        thicknessInput.addEventListener('input', (e) => {
+          const n = Math.max(0, Math.min(80, Math.round(Number(e.target.value) || 0)));
+          state.config.thickness = n;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        scaleWithResToggle.addEventListener('click', () => {
+          state.config.scaleWithResolution = !state.config.scaleWithResolution;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        bindHexInput(hexInput, colorPicker, 'color');
+
+        opacitySlider.addEventListener('input', (e) => {
+          state.config.opacity = Number(e.target.value) / 100;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        glowToggle.addEventListener('click', () => {
+          state.config.glowEnabled = !state.config.glowEnabled;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        glowSizeSlider.addEventListener('input', (e) => {
+          state.config.glowSize = Number(e.target.value);
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        glowIntensitySlider.addEventListener('input', (e) => {
+          state.config.glowIntensity = Number(e.target.value) / 100;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        bindHexInput(glowHexInput, glowColorPicker, 'glowColor');
+
+        rimToggle.addEventListener('click', () => {
+          state.config.rimEnabled = !state.config.rimEnabled;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        rimSizeSlider.addEventListener('input', (e) => {
+          state.config.rimSize = Number(e.target.value);
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        bindHexInput(rimHexInput, rimColorPicker, 'rimColor');
+
+        shadowToggle.addEventListener('click', () => {
+          state.config.shadowEnabled = !state.config.shadowEnabled;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        shadowBlurSlider.addEventListener('input', (e) => {
+          state.config.shadowBlur = Number(e.target.value);
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        shadowOpacitySlider.addEventListener('input', (e) => {
+          state.config.shadowOpacity = Number(e.target.value) / 100;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        shadowXSlider.addEventListener('input', (e) => {
+          state.config.shadowX = Number(e.target.value);
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        shadowYSlider.addEventListener('input', (e) => {
+          state.config.shadowY = Number(e.target.value);
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        bindHexInput(shadowHexInput, shadowColorPicker, 'shadowColor');
+
+        resOriginalBtn.addEventListener('click', () => {
+          state.config.resolutionMode = 'original';
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        resExpandBtn.addEventListener('click', () => {
+          state.config.resolutionMode = 'expand';
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        resCustomBtn.addEventListener('click', () => {
+          state.config.resolutionMode = 'custom';
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        customWidthInput.addEventListener('change', (e) => {
+          const val = Math.max(16, Math.min(8192, Math.round(Number(e.target.value) || 512)));
+          state.config.customWidth = val;
+          if (state.config.customLockSquare) state.config.customHeight = val;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        customHeightInput.addEventListener('change', (e) => {
+          const val = Math.max(16, Math.min(8192, Math.round(Number(e.target.value) || 512)));
+          state.config.customHeight = val;
+          if (state.config.customLockSquare) state.config.customWidth = val;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        customLockBtn.addEventListener('click', () => {
+          state.config.customLockSquare = !state.config.customLockSquare;
+          if (state.config.customLockSquare) {
+            state.config.customHeight = state.config.customWidth;
+          }
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        forceSquareToggle.addEventListener('click', () => {
+          state.config.forceSquare = !state.config.forceSquare;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        fadeEdgesToggle.addEventListener('click', () => {
+          state.config.fadeAtEdges = !state.config.fadeAtEdges;
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        pixelAutoBtn.addEventListener('click', () => {
+          state.config.pixelArtMode = 'auto';
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        pixelSharpBtn.addEventListener('click', () => {
+          state.config.pixelArtMode = 'sharp';
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        pixelSmoothBtn.addEventListener('click', () => {
+          state.config.pixelArtMode = 'smooth';
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        edgeAutoBtn.addEventListener('click', () => {
+          state.config.edgeStyle = 'auto';
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        edgeSmoothBtn.addEventListener('click', () => {
+          state.config.edgeStyle = 'smooth';
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+        edgeCrispBtn.addEventListener('click', () => {
+          state.config.edgeStyle = 'crisp';
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        alphaCutoffSlider.addEventListener('input', (e) => {
+          state.config.alphaCutoff = Number(e.target.value);
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        resetBtn.addEventListener('click', () => {
+          state.config = { ...DEFAULT_CONFIG };
+          syncSidebarControls();
+          scheduleCanvasRedraw();
+        });
+
+        function setTheme(next) {
+          state.theme = next;
+          try {
+            localStorage.setItem('contourbatch-theme', next);
+          } catch {}
+          syncSidebarControls();
+        }
+        themeDarkBtn.addEventListener('click', () => setTheme('dark'));
+        themeLightBtn.addEventListener('click', () => setTheme('light'));
+
+        // Navigation & Mobile Drawer
+        function openMobileSidebar() {
+          sidebar.classList.add('mobile-open');
+          mobileBackdrop.classList.add('open');
+        }
+        function closeMobileSidebar() {
+          sidebar.classList.remove('mobile-open');
+          mobileBackdrop.classList.remove('open');
+        }
+        el('openMobileSidebarBtn').addEventListener('click', openMobileSidebar);
+        el('openMobileSidebarEmpty').addEventListener('click', openMobileSidebar);
+        el('closeMobileSidebarBtn').addEventListener('click', closeMobileSidebar);
+        mobileBackdrop.addEventListener('click', closeMobileSidebar);
+
+        navGrid.addEventListener('click', () => {
+          state.viewMode = 'grid';
+          renderAll();
+        });
+        navInspector.addEventListener('click', () => {
+          if (!state.images.length) return;
+          if (!state.inspectedId) state.inspectedId = state.images[0].id;
+          state.viewMode = 'inspector';
+          renderAll();
+        });
+        el('backToGridBtn').addEventListener('click', () => {
+          state.viewMode = 'grid';
+          renderAll();
+        });
+
+        el('navAddImages').addEventListener('click', () => fileInput.click());
+        el('navAddFolder').addEventListener('click', () => folderInput.click());
+        el('selectImagesBtn').addEventListener('click', () => fileInput.click());
+        el('selectFolderBtn').addEventListener('click', () => folderInput.click());
+        el('addMoreBtn').addEventListener('click', () => fileInput.click());
+        el('dropActions').addEventListener('click', (e) => e.stopPropagation());
+        dropzone.addEventListener('click', () => fileInput.click());
+        dropzone.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInput.click();
+          }
+        });
+
+        el('loadSamplesBtn').addEventListener('click', async () => {
+          const samples = await generateSampleFiles();
+          await ingestFiles(samples);
+        });
+
+        fileInput.addEventListener('change', async (e) => {
+          const files = e.target.files ? Array.from(e.target.files) : [];
+          e.target.value = '';
+          await ingestFiles(files);
+        });
+
+        folderInput.addEventListener('change', async (e) => {
+          const files = e.target.files ? Array.from(e.target.files) : [];
+          e.target.value = '';
+          await ingestFiles(files);
+        });
+
+        el('clearAllBtn').addEventListener('click', () => {
+          state.images.forEach((img) => URL.revokeObjectURL(img.objectUrl));
+          state.images = [];
+          state.inspectedId = null;
+          state.viewMode = 'grid';
+          state.searchQuery = '';
+          searchInput.value = '';
+          hideNotice();
+          renderAll();
+        });
+
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderGridCards();
+          scheduleCanvasRedraw();
+        });
+
+        el('clearFilterBtn').addEventListener('click', () => {
+          state.searchQuery = '';
+          searchInput.value = '';
+          renderGridCards();
+          scheduleCanvasRedraw();
+        });
+
+        el('dismissNoticeBtn').addEventListener('click', hideNotice);
+
+        // Grid Zoom Slider
+        gridZoomSlider.addEventListener('input', (e) => {
+          state.gridCardSize = Number(e.target.value);
+          gridZoomReadout.textContent = state.gridCardSize + 'px';
+          imageGrid.style.gridTemplateColumns = `repeat(auto-fill, minmax(${state.gridCardSize}px, 1fr))`;
+        });
+
+        // Inspector controls
+        function getCurrentInspectorPct() {
+          const idx = state.images.findIndex((i) => i.id === state.inspectedId);
+          const imgObj = state.images[idx >= 0 ? idx : 0];
+          if (!imgObj) return 100;
+          const layout = computeOutputLayout(
+            imgObj.width,
+            imgObj.height,
+            state.config,
+            isJpegName(imgObj.name),
+            imgObj.imageElement
+          );
+          return Math.round(computeEffectiveInspectorScale(imgObj, layout) * 100);
+        }
+
+        function stepInspectorZoom(dir) {
+          const cur = state.zoomMode === 'fit' ? getCurrentInspectorPct() : state.zoomPercent;
+          if (dir > 0) {
+            const next = ZOOM_STEPS.find((s) => s > cur + 2);
+            state.zoomPercent = next ?? ZOOM_STEPS[ZOOM_STEPS.length - 1];
+          } else {
+            const reversed = [...ZOOM_STEPS].reverse();
+            const prev = reversed.find((s) => s < cur - 2);
+            state.zoomPercent = prev ?? ZOOM_STEPS[0];
+          }
+          state.zoomMode = 'custom';
+          renderInspectorCanvas();
+        }
+
+        compareOutlinedBtn.addEventListener('click', () => {
+          state.compareOriginal = false;
+          renderAll();
+        });
+        compareOriginalBtn.addEventListener('click', () => {
+          state.compareOriginal = true;
+          renderAll();
+        });
+        zoomFitBtn.addEventListener('click', () => {
+          state.zoomMode = 'fit';
+          renderInspectorCanvas();
+        });
+        zoomOutBtn.addEventListener('click', () => stepInspectorZoom(-1));
+        zoomInBtn.addEventListener('click', () => stepInspectorZoom(1));
+        zoomReadoutBtn.addEventListener('click', () => {
+          state.zoomMode = 'custom';
+          state.zoomPercent = 100;
+          renderInspectorCanvas();
+        });
+
+        // Mouse-wheel zoom in Inspector stage
+        inspectorStage.addEventListener(
+          'wheel',
+          (e) => {
+            if (state.viewMode !== 'inspector' || !state.images.length) return;
+            e.preventDefault();
+            const cur = state.zoomMode === 'fit' ? getCurrentInspectorPct() : state.zoomPercent;
+            const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+            const next = Math.max(25, Math.min(3200, Math.round(cur * factor)));
+            state.zoomMode = 'custom';
+            state.zoomPercent = next;
+            renderInspectorCanvas();
+          },
+          { passive: false }
+        );
+
+        // Double-click toggles between Fit and 400% zoom
+        inspectorStage.addEventListener('dblclick', () => {
+          if (state.viewMode !== 'inspector' || !state.images.length) return;
+          if (state.zoomMode === 'fit') {
+            state.zoomMode = 'custom';
+            state.zoomPercent = 400;
+          } else {
+            state.zoomMode = 'fit';
+          }
+          renderInspectorCanvas();
+        });
+
+        // Drag-to-pan when zoomed in
+        let panState = null;
+        inspectorStage.addEventListener('mousedown', (e) => {
+          if (e.button !== 0 || !inspectorStage.classList.contains('pannable')) return;
+          panState = {
+            startX: e.clientX,
+            startY: e.clientY,
+            scrollLeft: inspectorStage.scrollLeft,
+            scrollTop: inspectorStage.scrollTop,
+          };
+          inspectorStage.classList.add('panning');
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!panState) return;
+          inspectorStage.scrollLeft = panState.scrollLeft - (e.clientX - panState.startX);
+          inspectorStage.scrollTop = panState.scrollTop - (e.clientY - panState.startY);
+        });
+        window.addEventListener('mouseup', () => {
+          if (!panState) return;
+          panState = null;
+          inspectorStage.classList.remove('panning');
+        });
+
+        prevImgBtn.addEventListener('click', () => {
+          if (state.images.length <= 1) return;
+          const idx = state.images.findIndex((i) => i.id === state.inspectedId);
+          const next = (idx - 1 + state.images.length) % state.images.length;
+          state.inspectedId = state.images[next].id;
+          renderAll();
+        });
+        nextImgBtn.addEventListener('click', () => {
+          if (state.images.length <= 1) return;
+          const idx = state.images.findIndex((i) => i.id === state.inspectedId);
+          const next = (idx + 1) % state.images.length;
+          state.inspectedId = state.images[next].id;
+          renderAll();
+        });
+
+        saveSingleBtn.addEventListener('click', async () => {
+          const idx = state.images.findIndex((i) => i.id === state.inspectedId);
+          const imgObj = state.images[idx >= 0 ? idx : 0];
+          if (!imgObj) return;
+          saveSingleBtn.disabled = true;
+          saveSingleBtn.textContent = 'Saving...';
+          try {
+            const canvas = renderOutlinedCanvas(
+              imgObj.imageElement,
+              imgObj.width,
+              imgObj.height,
+              state.config,
+              { opaqueBackground: isJpegName(imgObj.name) }
+            );
+            const blob = await canvasToBlob(canvas, getOutputMime(imgObj.name, imgObj.mimeType));
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = imgObj.name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+          } finally {
+            saveSingleBtn.disabled = false;
+            saveSingleBtn.textContent = 'Save File';
+          }
+        });
+
+        // Batch ZIP Export
+        downloadZipBtn.addEventListener('click', async () => {
+          if (!state.images.length || state.isExporting) return;
+          state.isExporting = true;
+          exportBanner.classList.remove('hidden');
+          renderAll();
+
+          try {
+            const entries = [];
+            const usedNames = new Set();
+            const total = state.images.length;
+
+            for (let i = 0; i < total; i++) {
+              const imgObj = state.images[i];
+              exportProgressText.textContent = `Rendering ${imgObj.name}`;
+              exportProgressCount.textContent = `${i + 1}/${total}`;
+              exportProgressFill.style.width = `${Math.round(((i + 1) / total) * 100)}%`;
+
+              await new Promise((r) => setTimeout(r, 0));
+
+              const canvas = renderOutlinedCanvas(
+                imgObj.imageElement,
+                imgObj.width,
+                imgObj.height,
+                state.config,
+                { opaqueBackground: isJpegName(imgObj.name) }
+              );
+              const blob = await canvasToBlob(canvas, getOutputMime(imgObj.name, imgObj.mimeType));
+              const bytes = new Uint8Array(await blob.arrayBuffer());
+
+              let archiveName = imgObj.name;
+              if (usedNames.has(archiveName)) {
+                let n = 2;
+                while (usedNames.has(`duplicates/${n}/${imgObj.name}`)) n++;
+                archiveName = `duplicates/${n}/${imgObj.name}`;
+              }
+              usedNames.add(archiveName);
+              entries.push({ name: archiveName, bytes });
+            }
+
+            const zipBlob = buildZipBlob(entries);
+            const url = URL.createObjectURL(zipBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `outlined-images-${total}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+          } catch {
+            showNotice('Could not build the ZIP archive. Please try again.');
+          } finally {
+            state.isExporting = false;
+            exportBanner.classList.add('hidden');
+            renderAll();
+          }
+        });
+
+        // Global Drag & Drop
+        let dragDepth = 0;
+        const appShell = el('app');
+        appShell.addEventListener('dragenter', (e) => {
+          e.preventDefault();
+          dragDepth++;
+          if (e.dataTransfer && e.dataTransfer.types.includes('Files')) {
+            dragOverlay.classList.add('visible');
+          }
+        });
+        appShell.addEventListener('dragleave', (e) => {
+          e.preventDefault();
+          dragDepth = Math.max(0, dragDepth - 1);
+          if (dragDepth === 0) dragOverlay.classList.remove('visible');
+        });
+        appShell.addEventListener('dragover', (e) => e.preventDefault());
+        appShell.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          dragDepth = 0;
+          dragOverlay.classList.remove('visible');
+          if (!e.dataTransfer) return;
+          const files = await extractDroppedFiles(e.dataTransfer);
+          await ingestFiles(files);
+        });
+
+        window.addEventListener('resize', () => {
+          if (state.viewMode === 'inspector') scheduleCanvasRedraw();
+        });
+
+        // Initial render
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>
